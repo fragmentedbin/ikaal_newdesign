@@ -1,0 +1,2608 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IKAAL DESIGN &amp; FURNITURE — Architectural Luxury &amp; 3D Virtual Showroom</title>
+
+  <!-- Google Fonts: Cormorant Garamond (Editorial Serif) & Inter (Clean Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js (r128) & Lucide Icons -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#F9F8F6',
+            stone: '#F2EFE9',
+            obsidian: '#141414',
+            warmgrey: '#5C5852',
+            brass: '#B08D57',
+            sand: '#E6E1D8'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F9F8F6;
+      color: #141414;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2EFE9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CFC8BC;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B08D57;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 3D Showroom Viewport */
+    #showroom-wrapper {
+      position: relative;
+      width: 100%;
+      height: 76vh;
+      min-height: 540px;
+      max-height: 820px;
+      background-color: #EAE5DC;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #showroom-wrapper:active {
+      cursor: grabbing;
+    }
+    #showroom-wrapper.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      max-height: 100vh;
+      z-index: 60;
+      border-radius: 0 !important;
+    }
+
+    /* Mattertag & Lookbook Pulse Animation */
+    @keyframes brassPulse {
+      0% {
+        transform: translate(-50%, -50%) scale(0.85);
+        opacity: 0.9;
+      }
+      75% {
+        transform: translate(-50%, -50%) scale(2.25);
+        opacity: 0;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(2.25);
+        opacity: 0;
+      }
+    }
+
+    .mattertag-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 20;
+      pointer-events: auto;
+      transition: opacity 0.25s ease;
+    }
+    .pin-pulse-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 32px;
+      height: 32px;
+      border-radius: 9999px;
+      border: 1.5px solid #B08D57;
+      animation: brassPulse 2.3s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+      pointer-events: none;
+    }
+
+    .drawer-transition {
+      transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="bg-alabaster text-obsidian antialiased selection:bg-obsidian selection:text-alabaster">
+
+  <!-- ==================== STICKY GLASSMORPHIC HEADER ==================== -->
+  <header class="sticky top-0 z-40 w-full bg-alabaster/90 backdrop-blur-md border-b border-obsidian/10">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-4">
+
+      <!-- Iconic Alternating Black & White I K A A L Tile Emblem + Architectural Arch Monogram -->
+      <a href="#top" class="group flex items-center gap-3.5 focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-stone border border-obsidian/15 text-obsidian flex items-center justify-center group-hover:bg-obsidian group-hover:text-alabaster transition-colors duration-300 shrink-0">
+          <svg class="w-6 h-6" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M7 26C7 17.5 11 11 16 11C21 11 25 17.5 25 26" />
+            <path d="M11 26C11 19.5 13.2 15 16 15C18.8 15 21 19.5 21 26" stroke="#B08D57" />
+            <line x1="5" y1="26" x2="27" y2="26" />
+          </svg>
+        </div>
+
+        <div class="flex flex-col">
+          <div class="flex items-center gap-1">
+            <span class="w-5 h-5 sm:w-5.5 sm:h-5.5 rounded-[3px] bg-obsidian text-alabaster text-[11px] font-semibold flex items-center justify-center">I</span>
+            <span class="w-5 h-5 sm:w-5.5 sm:h-5.5 rounded-[3px] bg-alabaster border border-obsidian/25 text-obsidian text-[11px] font-semibold flex items-center justify-center">K</span>
+            <span class="w-5 h-5 sm:w-5.5 sm:h-5.5 rounded-[3px] bg-obsidian text-alabaster text-[11px] font-semibold flex items-center justify-center">A</span>
+            <span class="w-5 h-5 sm:w-5.5 sm:h-5.5 rounded-[3px] bg-alabaster border border-obsidian/25 text-obsidian text-[11px] font-semibold flex items-center justify-center">A</span>
+            <span class="w-5 h-5 sm:w-5.5 sm:h-5.5 rounded-[3px] bg-obsidian text-alabaster text-[11px] font-semibold flex items-center justify-center">L</span>
+          </div>
+          <span class="text-[9px] font-medium tracking-[0.26em] text-warmgrey uppercase mt-1">
+            Design &amp; Furniture
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden lg:flex items-center gap-8 text-xs font-medium tracking-[0.18em] uppercase text-warmgrey">
+        <a href="#showroom-section" class="hover:text-obsidian transition-colors flex items-center gap-1.5 text-obsidian font-semibold">
+          <span class="w-1.5 h-1.5 rounded-full bg-brass"></span>
+          3D Showroom
+        </a>
+        <a href="#recommendations-section" class="hover:text-obsidian transition-colors">Recommendations</a>
+        <a href="#lookbook-section" class="hover:text-obsidian transition-colors">Lookbook</a>
+        <a href="#studio-section" class="hover:text-obsidian transition-colors">Studio</a>
+        <a href="#concierge-section" class="hover:text-obsidian transition-colors">Concierge</a>
+      </nav>
+
+      <!-- Right Utility Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="openSearchModal()" aria-label="Search Collection" class="p-2.5 rounded-full hover:bg-stone text-obsidian transition-colors">
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
+
+        <button onclick="openDrawer('wishlist')" aria-label="Saved Moodboard" class="relative p-2.5 rounded-full hover:bg-stone text-obsidian transition-colors">
+          <i data-lucide="heart" class="w-4 h-4"></i>
+          <span id="wishlist-badge" class="hidden absolute top-1 right-1 w-4 h-4 rounded-full bg-brass text-white text-[10px] font-semibold flex items-center justify-center">0</span>
+        </button>
+
+        <button onclick="openDrawer('bag')" aria-label="Acquisition Bag" class="flex items-center gap-2 px-4 py-2 rounded-full bg-obsidian text-alabaster hover:bg-brass transition-colors text-xs font-medium tracking-wider uppercase">
+          <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Bag</span>
+          <span id="bag-badge" class="w-4 h-4 rounded-full bg-alabaster text-obsidian text-[10px] font-bold flex items-center justify-center">0</span>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button onclick="toggleMobileMenu()" aria-label="Toggle Menu" class="lg:hidden p-2.5 rounded-full hover:bg-stone text-obsidian">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-alabaster border-b border-obsidian/10 px-6 py-4 space-y-3 text-xs font-medium tracking-[0.18em] uppercase">
+      <a href="#showroom-section" onclick="toggleMobileMenu()" class="block py-1.5 text-obsidian font-semibold">3D Virtual Showroom</a>
+      <a href="#recommendations-section" onclick="toggleMobileMenu()" class="block py-1.5 text-warmgrey hover:text-obsidian">Recommendations</a>
+      <a href="#lookbook-section" onclick="toggleMobileMenu()" class="block py-1.5 text-warmgrey hover:text-obsidian">Shop the Space</a>
+      <a href="#studio-section" onclick="toggleMobileMenu()" class="block py-1.5 text-warmgrey hover:text-obsidian">Studio Craftsmanship</a>
+      <a href="#concierge-section" onclick="toggleMobileMenu()" class="block py-1.5 text-warmgrey hover:text-obsidian">Architectural Concierge</a>
+    </div>
+  </header>
+
+  <!-- ==================== EDITORIAL HERO SECTION ==================== -->
+  <section id="top" class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-10 pb-14 lg:pt-14 lg:pb-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+      <div class="lg:col-span-7 space-y-5">
+        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-stone border border-obsidian/10">
+          <span class="w-1.5 h-1.5 rounded-full bg-brass"></span>
+          <span class="text-[11px] font-medium tracking-[0.2em] uppercase text-warmgrey">Autumn / Winter Architectural Edition</span>
+        </div>
+
+        <h1 class="font-serif text-4xl sm:text-6xl lg:text-[66px] font-normal text-obsidian leading-[1.05] tracking-tight">
+          Sculpted Calm for <span class="italic font-normal text-brass">Contemporary</span> Living.
+        </h1>
+      </div>
+
+      <div class="lg:col-span-5 space-y-6 lg:pb-2">
+        <p class="text-sm sm:text-base text-warmgrey leading-relaxed font-light">
+          Monolithic proportions, hand-honed Italian travertine, and sustainable European timber. Step directly inside our interactive 3D architectural pavilion to walk between rooms and customize finishes in real time.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3.5">
+          <a href="#showroom-section" class="px-6 py-3.5 rounded-full bg-obsidian text-alabaster text-xs font-medium tracking-[0.16em] uppercase hover:bg-brass transition-colors inline-flex items-center gap-2.5 shadow-sm">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            Enter 3D Virtual Showroom
+          </a>
+          <a href="#recommendations-section" class="px-6 py-3.5 rounded-full border border-obsidian/20 text-obsidian text-xs font-medium tracking-[0.16em] uppercase hover:border-obsidian hover:bg-stone transition-colors">
+            Explore Collection
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== INTEGRATED 3D STREET-VIEW ARCHITECTURAL SHOWROOM ==================== -->
+  <section id="showroom-section" class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pb-20">
+    <!-- Section Title Bar -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+      <div>
+        <span class="text-[11px] font-semibold tracking-[0.22em] uppercase text-brass">Interactive Matterport &amp; Street-View Walkthrough</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-normal text-obsidian mt-1">
+          The IKAAL Architectural Pavilion — 3D Tour
+        </h2>
+      </div>
+      <p class="text-xs text-warmgrey max-w-md">
+        Drag to look around 360°, click the glowing floor rings to walk between zones, or tap any brass pin to customize furniture materials live.
+      </p>
+    </div>
+
+    <!-- Main 3D Canvas Card -->
+    <div id="showroom-wrapper" class="rounded-3xl border border-obsidian/15 shadow-[0_24px_60px_-15px_rgba(20,20,20,0.12)]">
+      <!-- Three.js WebGL Canvas -->
+      <canvas id="webgl-canvas" class="block w-full h-full"></canvas>
+
+      <!-- 3D Projected Brass Mattertag Pins -->
+      <div id="mattertags-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+      <!-- Top-Left Architectural Zone HUD -->
+      <div class="absolute top-4 left-4 sm:top-6 sm:left-6 z-20 max-w-xs sm:max-w-sm pointer-events-none space-y-2.5">
+        <div class="pointer-events-auto bg-alabaster/90 backdrop-blur-md border border-obsidian/10 rounded-2xl p-4 shadow-lg">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.18em] uppercase text-brass">
+              <span class="w-1.5 h-1.5 rounded-full bg-brass animate-pulse"></span>
+              360° Walkthrough
+            </span>
+            <span id="hud-zone-counter" class="text-[10px] font-medium text-warmgrey">Zone 01 / 03</span>
+          </div>
+          <h3 id="hud-zone-title" class="font-serif text-xl sm:text-2xl font-medium text-obsidian leading-tight">
+            Living Pavilion — South Terrace
+          </h3>
+          <p id="hud-zone-desc" class="text-xs text-warmgrey mt-1 leading-relaxed">
+            Drag to pan 360° • Click floor target rings to walk • Tap pins to customize finishes.
+          </p>
+        </div>
+
+        <!-- Hover Waypoint Pill -->
+        <div id="waypoint-hover-pill" class="hidden bg-obsidian text-alabaster px-3.5 py-2 rounded-full text-[11px] font-medium tracking-wider uppercase shadow-lg inline-flex items-center gap-2">
+          <i data-lucide="footprints" class="w-3.5 h-3.5 text-brass"></i>
+          <span id="waypoint-hover-text">Step to Executive Study</span>
+        </div>
+      </div>
+
+      <!-- Top-Right Lighting Atmosphere & Camera Controls -->
+      <div class="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 flex flex-col items-end gap-2.5">
+        <!-- Morning Daylight vs Evening Gallery Switch -->
+        <div class="bg-alabaster/90 backdrop-blur-md border border-obsidian/10 rounded-full p-1 flex items-center shadow-md">
+          <button
+            id="btn-mood-day"
+            onclick="setLightingMood('day')"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium bg-obsidian text-alabaster transition-all"
+          >
+            <i data-lucide="sun" class="w-3.5 h-3.5 text-brass"></i>
+            <span class="hidden sm:inline">Morning Daylight</span>
+          </button>
+          <button
+            id="btn-mood-evening"
+            onclick="setLightingMood('evening')"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-medium text-warmgrey hover:text-obsidian transition-all"
+          >
+            <i data-lucide="lamp-floor" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Warm Gallery</span>
+          </button>
+        </div>
+
+        <!-- Camera Control Toolbar -->
+        <div class="bg-alabaster/90 backdrop-blur-md border border-obsidian/10 rounded-2xl p-1.5 flex sm:flex-col items-center gap-1 shadow-md">
+          <button onclick="adjustZoom(-6)" title="Zoom In" class="p-2 rounded-xl hover:bg-stone text-obsidian transition-colors">
+            <i data-lucide="zoom-in" class="w-4 h-4"></i>
+          </button>
+          <button onclick="adjustZoom(6)" title="Zoom Out" class="p-2 rounded-xl hover:bg-stone text-obsidian transition-colors">
+            <i data-lucide="zoom-out" class="w-4 h-4"></i>
+          </button>
+          <div class="w-[1px] h-4 sm:w-4 sm:h-[1px] bg-obsidian/10"></div>
+          <button id="btn-pan-mode" onclick="togglePanDirection()" title="Switch Drag Direction (Natural Grab vs Inverted Look)" class="p-2 rounded-xl hover:bg-stone text-brass transition-colors">
+            <i data-lucide="hand" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-auto-tour" onclick="toggleAutoTour()" title="Auto 360° Pan" class="p-2 rounded-xl hover:bg-stone text-obsidian transition-colors">
+            <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+          </button>
+          <button onclick="toggleFullscreen3D()" title="Toggle Fullscreen 3D" class="p-2 rounded-xl hover:bg-stone text-obsidian transition-colors">
+            <i id="fullscreen-icon" data-lucide="maximize-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom-Left Room Waypoint Teleport Bar -->
+      <div class="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 z-20 max-w-[calc(100%-210px)] sm:max-w-xl">
+        <div class="bg-alabaster/90 backdrop-blur-md border border-obsidian/10 rounded-2xl p-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shadow-lg">
+          <button onclick="walkToWaypoint(0)" data-wp-btn="0" class="wp-pill px-3.5 py-2 rounded-xl text-[11px] font-medium bg-obsidian text-alabaster transition-all shrink-0">
+            01. Living Pavilion
+          </button>
+          <button onclick="walkToWaypoint(1)" data-wp-btn="1" class="wp-pill px-3.5 py-2 rounded-xl text-[11px] font-medium text-warmgrey hover:bg-stone transition-all shrink-0">
+            02. Lounge Center
+          </button>
+          <button onclick="walkToWaypoint(2)" data-wp-btn="2" class="wp-pill px-3.5 py-2 rounded-xl text-[11px] font-medium text-warmgrey hover:bg-stone transition-all shrink-0">
+            03. Executive Study
+          </button>
+          <button onclick="walkToWaypoint(3)" data-wp-btn="3" class="wp-pill px-3.5 py-2 rounded-xl text-[11px] font-medium text-warmgrey hover:bg-stone transition-all shrink-0">
+            04. Dressing Gallery
+          </button>
+        </div>
+      </div>
+
+      <!-- Bottom-Right Architectural Floorplan Radar Minimap -->
+      <div class="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 z-20 bg-alabaster/90 backdrop-blur-md border border-obsidian/10 rounded-2xl p-2.5 shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-1 px-1">
+          <span class="text-[9px] font-semibold tracking-[0.18em] uppercase text-warmgrey">Floorplan</span>
+          <span class="text-[9px] text-brass font-medium">WASD / Click</span>
+        </div>
+        <canvas id="minimap-canvas" width="160" height="120" class="rounded-xl bg-stone border border-obsidian/10 cursor-pointer block"></canvas>
+      </div>
+
+      <!-- Slide-In 3D Material Configurator Drawer inside Viewport -->
+      <aside id="inspector-panel" class="hidden absolute top-4 bottom-4 right-4 sm:top-6 sm:bottom-6 sm:right-6 z-30 w-[calc(100%-2rem)] sm:w-96 bg-alabaster/95 backdrop-blur-xl border border-obsidian/15 rounded-3xl p-6 shadow-2xl flex flex-col justify-between overflow-y-auto">
+        <div>
+          <div class="flex items-start justify-between gap-3 pb-4 border-b border-obsidian/10">
+            <div>
+              <span id="insp-category" class="text-[10px] font-semibold tracking-[0.2em] uppercase text-brass">Seating</span>
+              <h3 id="insp-title" class="font-serif text-2xl font-medium text-obsidian mt-0.5">Sora Modular Linen Sofa</h3>
+            </div>
+            <button onclick="closeInspector()" aria-label="Close Inspector" class="w-8 h-8 rounded-full bg-stone hover:bg-obsidian hover:text-alabaster flex items-center justify-center transition-colors shrink-0">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="mt-4 flex items-baseline justify-between">
+            <span id="insp-price" class="font-serif text-2xl font-semibold text-obsidian">$3,450</span>
+            <span id="insp-dims" class="text-[11px] text-warmgrey">W 260 × D 100 × H 78 cm</span>
+          </div>
+
+          <p id="insp-desc" class="text-xs text-warmgrey leading-relaxed mt-3">
+            Deep architectural proportions upholstered in heavyweight Belgian flax linen over a kiln-dried European oak plinth.
+          </p>
+
+          <!-- Live 3D Material Swatch Selector -->
+          <div class="mt-5 pt-4 border-t border-obsidian/10">
+            <div class="flex items-center justify-between mb-2.5">
+              <span class="text-[10px] font-semibold uppercase tracking-[0.16em] text-obsidian">Live 3D Material Finish</span>
+              <span class="text-[10px] text-brass font-medium">Updates 3D Mesh</span>
+            </div>
+            <div id="insp-swatches" class="space-y-2"></div>
+          </div>
+
+          <div class="mt-4 p-3 rounded-2xl bg-stone flex items-center justify-between text-xs">
+            <span class="text-warmgrey">Artisanal Lead Time</span>
+            <span id="insp-lead" class="font-medium text-obsidian">6–8 Weeks</span>
+          </div>
+        </div>
+
+        <div class="pt-4 mt-5 border-t border-obsidian/10 space-y-2">
+          <button id="insp-add-bag" class="w-full py-3.5 rounded-full bg-obsidian text-alabaster text-xs font-medium tracking-[0.16em] uppercase hover:bg-brass transition-colors">
+            Add to Acquisition Bag
+          </button>
+          <button id="insp-open-modal" class="w-full py-2.5 rounded-full border border-obsidian/20 text-obsidian text-xs font-medium tracking-wider uppercase hover:bg-stone transition-colors">
+            Full Specifications &amp; Gallery
+          </button>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ==================== CURATED RECOMMENDATIONS CATALOG ==================== -->
+  <section id="recommendations-section" class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-16 lg:py-24 border-t border-obsidian/10">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+      <div>
+        <div class="flex items-center gap-3 mb-2">
+          <span class="h-[1px] w-8 bg-brass"></span>
+          <span class="text-[11px] font-semibold tracking-[0.22em] uppercase text-brass">Curated Recommendations</span>
+        </div>
+        <h2 class="font-serif text-3xl sm:text-5xl font-normal text-obsidian">
+          Architectural Editions
+        </h2>
+        <p class="text-sm text-warmgrey mt-2 max-w-xl font-light">
+          Switch finishes directly on any card to preview textures, open the full configurator, or click <span class="text-obsidian font-medium">“View in 3D”</span> to step straight to that piece in our virtual pavilion.
+        </p>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button data-category="all" class="filter-btn px-4 py-2 rounded-full text-xs font-medium tracking-wider uppercase bg-obsidian text-alabaster transition-all shrink-0">
+          All Pieces (8)
+        </button>
+        <button data-category="Seating" class="filter-btn px-4 py-2 rounded-full text-xs font-medium tracking-wider uppercase bg-stone text-warmgrey hover:text-obsidian transition-all shrink-0">
+          Seating
+        </button>
+        <button data-category="Desks & Tables" class="filter-btn px-4 py-2 rounded-full text-xs font-medium tracking-wider uppercase bg-stone text-warmgrey hover:text-obsidian transition-all shrink-0">
+          Desks &amp; Tables
+        </button>
+        <button data-category="Lighting" class="filter-btn px-4 py-2 rounded-full text-xs font-medium tracking-wider uppercase bg-stone text-warmgrey hover:text-obsidian transition-all shrink-0">
+          Lighting
+        </button>
+        <button data-category="Storage" class="filter-btn px-4 py-2 rounded-full text-xs font-medium tracking-wider uppercase bg-stone text-warmgrey hover:text-obsidian transition-all shrink-0">
+          Storage
+        </button>
+      </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7"></div>
+  </section>
+
+  <!-- ==================== EDITORIAL LOOKBOOK: SHOP THE SPACE ==================== -->
+  <section id="lookbook-section" class="bg-stone py-20 lg:py-24 border-y border-obsidian/10">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-[11px] font-semibold tracking-[0.22em] uppercase text-brass">Editorial Lookbook</span>
+          <h2 class="font-serif text-3xl sm:text-5xl font-normal text-obsidian mt-1">
+            Shop the Space — Pavilion IV
+          </h2>
+        </div>
+        <p class="text-xs sm:text-sm text-warmgrey max-w-md">
+          Tap any interactive hotspot pin within our curated interior vignette to inspect proportions, finishes, and pricing.
+        </p>
+      </div>
+
+      <!-- Interactive Room Vignette with Hotspot Pins -->
+      <div class="relative rounded-3xl overflow-hidden border border-obsidian/10 shadow-xl bg-obsidian aspect-[16/10] sm:aspect-[21/10]">
+        <img
+          src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85"
+          onerror="this.src='https://placehold.co/1600x800/E6E1D8/141414?text=IKAAL+Architectural+Living+Space'"
+          alt="IKAAL Architectural Living Room Vignette"
+          class="w-full h-full object-cover opacity-95"
+        />
+        <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent"></div>
+
+        <!-- Hotspot 1: Sora Sofa -->
+        <button
+          onclick="openProductModal('sora-sofa')"
+          style="top: 62%; left: 38%;"
+          class="mattertag-pin group flex items-center gap-2 focus:outline-none"
+          aria-label="Inspect Sora Modular Linen Sofa"
+        >
+          <span class="pin-pulse-ring"></span>
+          <span class="w-8 h-8 rounded-full bg-alabaster text-obsidian border-2 border-brass flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+          </span>
+          <span class="hidden sm:inline-block px-3 py-1.5 rounded-full bg-alabaster/95 backdrop-blur-md text-[11px] font-medium text-obsidian shadow-md">
+            Sora Modular Sofa • $3,450
+          </span>
+        </button>
+
+        <!-- Hotspot 2: Solis Travertine Table -->
+        <button
+          onclick="openProductModal('solis-table')"
+          style="top: 72%; left: 56%;"
+          class="mattertag-pin group flex items-center gap-2 focus:outline-none"
+          aria-label="Inspect Solis Honed Travertine Table"
+        >
+          <span class="pin-pulse-ring"></span>
+          <span class="w-8 h-8 rounded-full bg-alabaster text-obsidian border-2 border-brass flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+          </span>
+          <span class="hidden sm:inline-block px-3 py-1.5 rounded-full bg-alabaster/95 backdrop-blur-md text-[11px] font-medium text-obsidian shadow-md">
+            Solis Travertine Table • $1,890
+          </span>
+        </button>
+
+        <!-- Hotspot 3: Aurelia Tripod Lamp -->
+        <button
+          onclick="openProductModal('aurelia-lamp')"
+          style="top: 44%; left: 74%;"
+          class="mattertag-pin group flex items-center gap-2 focus:outline-none"
+          aria-label="Inspect Aurelia Tripod Floor Lamp"
+        >
+          <span class="pin-pulse-ring"></span>
+          <span class="w-8 h-8 rounded-full bg-alabaster text-obsidian border-2 border-brass flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+          </span>
+          <span class="hidden sm:inline-block px-3 py-1.5 rounded-full bg-alabaster/95 backdrop-blur-md text-[11px] font-medium text-obsidian shadow-md">
+            Aurelia Tripod Lamp • $980
+          </span>
+        </button>
+
+        <div class="absolute bottom-5 left-6 right-6 flex flex-wrap items-center justify-between gap-4 text-alabaster">
+          <div>
+            <p class="text-[10px] tracking-[0.22em] uppercase text-alabaster/80">Residence No. 04 • Milan &amp; Kyoto</p>
+            <p class="font-serif text-xl sm:text-2xl">Warm Minimalist Sanctuary</p>
+          </div>
+          <a href="#showroom-section" class="px-4 py-2 rounded-full bg-alabaster/95 text-obsidian text-xs font-medium tracking-wider uppercase hover:bg-brass hover:text-white transition-colors">
+            Walk This Room in 3D →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STUDIO CRAFTSMANSHIP & MATERIALS ==================== -->
+  <section id="studio-section" class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 py-20 lg:py-24">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-5 space-y-6">
+        <span class="text-[11px] font-semibold tracking-[0.22em] uppercase text-brass">Atelier &amp; Provenance</span>
+        <h2 class="font-serif text-3xl sm:text-5xl font-normal text-obsidian leading-tight">
+          Honest Materials, Built to Endure Generations.
+        </h2>
+        <p class="text-sm text-warmgrey leading-relaxed font-light">
+          Every IKAAL piece is crafted to order in small-batch workshops using traceable European hardwoods, open-pore Roman travertine, and OEKO-TEX certified natural textiles.
+        </p>
+
+        <!-- Interactive Material Tabs -->
+        <div class="space-y-2.5 pt-2">
+          <button onclick="selectMaterialTab(0)" data-mat-tab="0" class="mat-tab w-full text-left p-4 rounded-2xl border border-obsidian bg-stone transition-all">
+            <div class="flex items-center justify-between">
+              <span class="font-serif text-xl font-medium text-obsidian">01. FSC Solid European Timber</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-brass"></i>
+            </div>
+            <p class="text-xs text-warmgrey mt-1">Kiln-dried white oak and smoked American walnut finished with zero-VOC matte botanical oils.</p>
+          </button>
+
+          <button onclick="selectMaterialTab(1)" data-mat-tab="1" class="mat-tab w-full text-left p-4 rounded-2xl border border-obsidian/10 hover:border-obsidian/30 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="font-serif text-xl font-medium text-obsidian">02. Honed Italian Travertine</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-warmgrey"></i>
+            </div>
+            <p class="text-xs text-warmgrey mt-1">Quarried in Tivoli, cut against the vein to reveal organic mineral striations and sealed with breathable stone wax.</p>
+          </button>
+
+          <button onclick="selectMaterialTab(2)" data-mat-tab="2" class="mat-tab w-full text-left p-4 rounded-2xl border border-obsidian/10 hover:border-obsidian/30 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="font-serif text-xl font-medium text-obsidian">03. Heavyweight Belgian Linen &amp; Bouclé</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4 text-warmgrey"></i>
+            </div>
+            <p class="text-xs text-warmgrey mt-1">680 GSM flax weaves and tactile wool-alpaca bouclé engineered for high-traffic architectural residences.</p>
+          </button>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="relative rounded-3xl overflow-hidden border border-obsidian/10 aspect-[4/3] bg-stone shadow-lg">
+          <img
+            id="material-showcase-img"
+            src="https://images.unsplash.com/photo-1611486212557-88be5ff6f941?auto=format&fit=crop&w=1400&q=85"
+            onerror="this.src='https://placehold.co/1200x900/E6E1D8/141414?text=FSC+Solid+European+Timber'"
+            alt="IKAAL Craftsmanship Material Detail"
+            class="w-full h-full object-cover transition-opacity duration-500"
+          />
+          <div class="absolute bottom-5 left-5 right-5 sm:right-auto bg-alabaster/95 backdrop-blur-md border border-obsidian/10 rounded-2xl p-4 max-w-sm">
+            <span id="material-badge" class="text-[10px] font-semibold tracking-[0.2em] uppercase text-brass">FSC® Certified • Zero-VOC Oil</span>
+            <h4 id="material-heading" class="font-serif text-xl text-obsidian mt-0.5">Mortise &amp; Tenon Joinery</h4>
+            <p id="material-caption" class="text-xs text-warmgrey mt-1">Hand-sanded to a 400-grit satin sheen that deepens in warmth over decades of daily use.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BESPOKE ARCHITECTURAL CONCIERGE & FOOTER ==================== -->
+  <section id="concierge-section" class="bg-obsidian text-alabaster py-20 lg:py-24">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start pb-16 border-b border-white/10">
+        <div class="lg:col-span-5 space-y-5">
+          <span class="text-[11px] font-semibold tracking-[0.22em] uppercase text-brass">Private Trade &amp; Client Services</span>
+          <h2 class="font-serif text-3xl sm:text-5xl font-normal leading-tight">
+            Bespoke Dimensions &amp; Interior Curation.
+          </h2>
+          <p class="text-sm text-alabaster/70 leading-relaxed font-light">
+            Collaborate directly with our architectural furniture specialists for custom dimensions, COM upholstery, 3D CAD/BIM blocks, or complimentary physical swatch boxes delivered worldwide.
+          </p>
+          <div class="pt-3 space-y-2 text-xs text-alabaster/80">
+            <p class="flex items-center gap-2.5"><i data-lucide="map-pin" class="w-4 h-4 text-brass"></i> Flagship Gallery: Via Solferino 18, Milan • Kemang Raya, Jakarta</p>
+            <p class="flex items-center gap-2.5"><i data-lucide="mail" class="w-4 h-4 text-brass"></i> concierge@ikaaldesign.com</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white/5 border border-white/10 rounded-3xl p-6 sm:p-8">
+          <form onsubmit="handleConciergeSubmit(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-alabaster/70 mb-1.5">Full Name *</label>
+                <input type="text" required placeholder="Elena Rostova" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-alabaster placeholder:text-alabaster/35 focus:outline-none focus:border-brass" />
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-alabaster/70 mb-1.5">Email Address *</label>
+                <input type="email" required placeholder="elena@studio-arch.com" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-alabaster placeholder:text-alabaster/35 focus:outline-none focus:border-brass" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-alabaster/70 mb-1.5">Inquiry Type</label>
+                <select class="w-full px-4 py-3 rounded-xl bg-obsidian border border-white/15 text-sm text-alabaster focus:outline-none focus:border-brass">
+                  <option>Complimentary Material Swatch Box</option>
+                  <option>Private Residential Curation</option>
+                  <option>Trade / Architect CAD &amp; Pricing</option>
+                  <option>Custom Dimension Commission</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] uppercase tracking-wider text-alabaster/70 mb-1.5">Project Location</label>
+                <input type="text" placeholder="City / Country" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-alabaster placeholder:text-alabaster/35 focus:outline-none focus:border-brass" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[11px] uppercase tracking-wider text-alabaster/70 mb-1.5">Project Notes</label>
+              <textarea rows="3" placeholder="Tell us about your space, preferred timber/stone finishes, or desired timeline..." class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-alabaster placeholder:text-alabaster/35 focus:outline-none focus:border-brass"></textarea>
+            </div>
+
+            <button type="submit" class="px-7 py-3.5 rounded-full bg-brass text-white text-xs font-medium tracking-[0.16em] uppercase hover:bg-alabaster hover:text-obsidian transition-colors">
+              Request Architectural Consultation
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Footer Bottom -->
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-alabaster/50">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold tracking-[0.2em] text-alabaster uppercase">IKAAL</span>
+          <span>— Design &amp; Architectural Furniture</span>
+        </div>
+        <p>© 2026 IKAAL Studio. Crafted with sustainable European timber &amp; Italian stone.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FULL PRODUCT CONFIGURATOR MODAL ==================== -->
+  <div id="product-modal" class="hidden fixed inset-0 z-50 bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-alabaster border border-obsidian/15 rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-12 max-h-[90vh]">
+      <div class="md:col-span-6 bg-stone relative min-h-[260px] flex items-center justify-center">
+        <img id="modal-img" src="" alt="" class="w-full h-full object-cover" />
+        <span id="modal-cat-badge" class="absolute top-4 left-4 px-3 py-1 rounded-full bg-alabaster/90 text-[10px] font-semibold tracking-[0.18em] uppercase text-obsidian">
+          Seating
+        </span>
+      </div>
+
+      <div class="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between overflow-y-auto">
+        <div>
+          <div class="flex items-start justify-between gap-4">
+            <h3 id="modal-title" class="font-serif text-3xl font-normal text-obsidian">Sora Modular Linen Sofa</h3>
+            <button onclick="closeProductModal()" aria-label="Close Modal" class="w-9 h-9 rounded-full bg-stone hover:bg-obsidian hover:text-alabaster flex items-center justify-center transition-colors shrink-0">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div class="mt-2 flex items-baseline gap-4">
+            <span id="modal-price" class="font-serif text-2xl font-semibold text-obsidian">$3,450</span>
+            <span id="modal-dims" class="text-xs text-warmgrey">W 260 × D 100 × H 78 cm</span>
+          </div>
+
+          <p id="modal-desc" class="text-xs sm:text-sm text-warmgrey leading-relaxed mt-4 font-light"></p>
+
+          <div class="mt-6 pt-5 border-t border-obsidian/10">
+            <span class="block text-[10px] font-semibold uppercase tracking-[0.18em] text-obsidian mb-3">Select Finish &amp; Upholstery</span>
+            <div id="modal-swatches" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <div class="pt-6 mt-6 border-t border-obsidian/10 space-y-2.5">
+          <button id="modal-add-bag" class="w-full py-3.5 rounded-full bg-obsidian text-alabaster text-xs font-medium tracking-[0.16em] uppercase hover:bg-brass transition-colors">
+            Add to Acquisition Bag
+          </button>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="modal-view-3d" class="py-2.5 rounded-full border border-obsidian/20 text-obsidian text-xs font-medium tracking-wider uppercase hover:bg-stone transition-colors flex items-center justify-center gap-1.5">
+              <i data-lucide="compass" class="w-3.5 h-3.5 text-brass"></i>
+              Inspect in 3D
+            </button>
+            <button id="modal-wishlist-btn" class="py-2.5 rounded-full border border-obsidian/20 text-obsidian text-xs font-medium tracking-wider uppercase hover:bg-stone transition-colors">
+              Save to Moodboard
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SEARCH MODAL ==================== -->
+  <div id="search-modal" class="hidden fixed inset-0 z-50 bg-obsidian/65 backdrop-blur-sm flex items-start justify-center pt-20 px-4">
+    <div class="bg-alabaster border border-obsidian/15 w-full max-w-xl rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center gap-3 pb-4 border-b border-obsidian/10">
+        <i data-lucide="search" class="w-5 h-5 text-brass"></i>
+        <input
+          id="search-input"
+          type="text"
+          oninput="handleSearch(this.value)"
+          placeholder="Search furniture (e.g., Sora, Travertine, Kuro, Lamp, Wardrobe)..."
+          class="w-full bg-transparent text-sm text-obsidian focus:outline-none"
+        />
+        <button onclick="closeSearchModal()" class="p-1.5 rounded-full bg-stone hover:bg-obsidian hover:text-alabaster transition-colors">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="search-results" class="mt-4 max-h-80 overflow-y-auto space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE-OVER BAG & WISHLIST DRAWERS ==================== -->
+  <div id="drawer-backdrop" onclick="closeAllDrawers()" class="hidden fixed inset-0 z-50 bg-obsidian/55 backdrop-blur-xs"></div>
+
+  <!-- Acquisition Bag Drawer -->
+  <aside id="bag-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-alabaster border-l border-obsidian/10 shadow-2xl translate-x-full drawer-transition flex flex-col">
+    <div class="p-6 border-b border-obsidian/10 flex items-center justify-between">
+      <div>
+        <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-brass">IKAAL Studio</span>
+        <h3 class="font-serif text-2xl text-obsidian">Acquisition Bag</h3>
+      </div>
+      <button onclick="closeAllDrawers()" class="w-9 h-9 rounded-full bg-stone flex items-center justify-center hover:bg-obsidian hover:text-alabaster transition-colors">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div id="bag-items-container" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+
+    <div class="p-6 bg-stone border-t border-obsidian/10 space-y-4">
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-warmgrey">White-Glove Room-of-Choice Delivery</span>
+        <span class="font-medium text-obsidian">Complimentary</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-obsidian">Estimated Subtotal</span>
+        <span id="bag-subtotal" class="font-serif text-2xl font-semibold text-obsidian">$0</span>
+      </div>
+      <button onclick="handleCheckout()" class="w-full py-3.5 rounded-full bg-obsidian text-alabaster text-xs font-medium tracking-[0.16em] uppercase hover:bg-brass transition-colors">
+        Proceed to Bespoke Order Dossier
+      </button>
+    </div>
+  </aside>
+
+  <!-- Saved Moodboard (Wishlist) Drawer -->
+  <aside id="wishlist-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-alabaster border-l border-obsidian/10 shadow-2xl translate-x-full drawer-transition flex flex-col">
+    <div class="p-6 border-b border-obsidian/10 flex items-center justify-between">
+      <div>
+        <span class="text-[10px] font-semibold tracking-[0.2em] uppercase text-brass">Curated Selection</span>
+        <h3 class="font-serif text-2xl text-obsidian">Saved Moodboard</h3>
+      </div>
+      <button onclick="closeAllDrawers()" class="w-9 h-9 rounded-full bg-stone flex items-center justify-center hover:bg-obsidian hover:text-alabaster transition-colors">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+    <div id="wishlist-items-container" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+  </aside>
+
+  <!-- Toast Feedback Banner -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 translate-y-24 opacity-0 pointer-events-none transition-all duration-300 bg-obsidian text-alabaster px-5 py-3 rounded-full shadow-xl flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-brass"></span>
+    <span id="toast-message" class="text-xs font-medium tracking-wide">Selection updated</span>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION LOGIC & THREE.JS 3D ARCHITECTURAL PAVILION ENGINE
+       ========================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. ARCHITECTURAL FURNITURE CATALOG (WITH 3D SHOWROOM COORDINATES)
+    // -------------------------------------------------------------------------
+    const PRODUCTS = [
+      {
+        id: 'sora-sofa',
+        name: 'Sora Modular Linen Sofa',
+        category: 'Seating',
+        price: 3450,
+        dimensions: 'W 260 × D 100 × H 78 cm',
+        leadTime: '6–8 Weeks',
+        in3D: true,
+        waypointIndex: 1,
+        hotspotPos: { x: -3.1, y: 1.02, z: -1.5 },
+        focusTarget: { x: -3.1, y: 0.72, z: -1.5 },
+        description: 'Low-slung architectural sofa upholstered in heavyweight Belgian flax linen over a kiln-dried European white oak plinth with down-wrapped feather cushions.',
+        swatches: [
+          {
+            name: 'Olive Sage Belgian Linen',
+            hex: '#8C9482',
+            threeHex: 0x8C9482,
+            roughness: 0.88,
+            metalness: 0.02,
+            img: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=900&q=85'
+          },
+          {
+            name: 'Warm Alabaster Bouclé',
+            hex: '#EAE4D7',
+            threeHex: 0xEAE4D7,
+            roughness: 0.92,
+            metalness: 0.01,
+            img: 'https://images.unsplash.com/photo-1567016432779-094069958ea5?auto=format&fit=crop&w=900&q=85'
+          },
+          {
+            name: 'Smoked Charcoal Weave',
+            hex: '#3A3A38',
+            threeHex: 0x3A3A38,
+            roughness: 0.85,
+            metalness: 0.04,
+            img: 'https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?auto=format&fit=crop&w=900&q=85'
+          }
+        ],
+        selectedSwatch: 0
+      },
+      {
+        id: 'kuro-desk',
+        name: 'Kuro Monolith Desk',
+        category: 'Desks & Tables',
+        price: 2890,
+        dimensions: 'W 200 × D 88 × H 75 cm',
+        leadTime: '8–10 Weeks',
+        in3D: true,
+        waypointIndex: 2,
+        hotspotPos: { x: 4.1, y: 0.98, z: -2.1 },
+        focusTarget: { x: 4.1, y: 0.72, z: -2.1 },
+        description: 'Cantilevered architectural executive desk crafted from ebonized solid oak, featuring an asymmetrical suspended drawer pedestal and concealed cable channel.',
+        swatches: [
+          {
+            name: 'Ebonized Black Oak',
+            hex: '#1C1C1C',
+            threeHex: 0x1C1C1C,
+            roughness: 0.45,
+            metalness: 0.08,
+            img: 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=900&q=85'
+          },
+          {
+            name: 'Smoked American Walnut',
+            hex: '#5C4332',
+            threeHex: 0x5C4332,
+            roughness: 0.42,
+            metalness: 0.06,
+            img: 'https://images.unsplash.com/photo-1595515106969-1ce29566ff1c?auto=format&fit=crop&w=900&q=85'
+          },
+          {
+            name: 'Natural Nordic Oak',
+            hex: '#C4A682',
+            threeHex: 0xC4A682,
+            roughness: 0.48,
+            metalness: 0.04,
+            img: 'https://images.unsplash.com/photo-1533090481720-856c6e3c1fdc?auto=format&fit=crop&w=900&q=85'
+          }
+        ],
+        selectedSwatch: 0
+      },
+      {
+        id: 'aurelia-lamp',
+        name: 'Aurelia Tripod Floor Lamp',
+        category: 'Lighting',
+        price: 980,
+        dimensions: 'Ø 54 × H 172 cm',
+        leadTime: '3–4 Weeks',
+        in3D: true,
+        waypointIndex: 0,
+        hotspotPos: { x: -3.6, y: 1.62, z: 0.4 },
+        focusTarget: { x: -3.6, y: 1.32, z: 0.4 },
+        description: 'Sculptural tripod floor luminaire crafted from turned solid ash wood and brushed brass hardware, crowned with an oversized raw silk drum diffuser.',
+        swatches: [
+          {
+            name: 'Natural Ash & Raw Silk',
+            hex: '#D2B48C',
+            threeHex: 0xC6A67E,
+            roughness: 0.48,
+            metalness: 0.12,
+            img: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=85'
+          },
+          {
+            name: 'Brushed Brass & Linen',
+            hex: '#B08D57',
+            threeHex: 0xB08D57,
+            roughness: 0.32,
+            metalness: 0.72,
+            img: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=900&q=85'
+          }
+        ],
+        selectedSwatch: 0
+      },
+      {
+        id: 'vespera-wardrobe',
+        name: 'Vespera Sliding Wardrobe',
+        category: 'Storage',
+        price: 4200,
+        dimensions: 'W 240 × D 62 × H 235 cm',
+        leadTime: '10–12 Weeks',
+        in3D: true,
+        waypointIndex: 3,
+        hotspotPos: { x: 4.0, y: 1.48, z: 3.0 },
+        focusTarget: { x: 4.0, y: 1.25, z: 3.0 },
+        description: 'Flush architectural dressing system combining matte lacquered ash panels, fluted frosted glass sliding doors, and recessed vertical bronze pulls.',
+        swatches: [
+          {
+            name: 'Chalk White & Frosted Glass',
+            hex: '#F2F0EC',
+            threeHex: 0xF2F0EC,
+            roughness: 0.42,
+            metalness: 0.05,
+            img: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=900&q=85'
+          },
+          {
+            name: 'Warm Greige Lacquer',
+            hex: '#B8B0A4',
+            threeHex: 0xB8B0A4,
+            roughness: 0.44,
+            metalness: 0.06,
+            img: 'https://images.unsplash.com/photo-1558997519-83ea9252edf8?auto=format&fit=crop&w=900&q=85'
+          }
+        ],
+        selectedSwatch: 0
+      },
+      {
+        id: 'solis-table',
+        name: 'Solis Honed Travertine Table',
+        category: 'Desks & Tables',
+        price: 1890,
+        dimensions: 'W 145 × D 82 × H 35 cm',
+        leadTime: '4–6 Weeks',
+        in3D: true,
+        waypointIndex: 1,
+        hotspotPos: { x: -1.35, y: 0.56, z: -1.5 },
+        focusTarget: { x: -1.35, y: 0.38, z: -1.5 },
+        description: 'Monolithic low coffee table carved from solid Roman silver travertine with bullnose hand-honed edges and recessed architectural plinth base.',
+        swatches: [
+          {
+            name: 'Roman Ivory Travertine',
+            hex: '#DFD6C7',
+            threeHex: 0xDFD6C7,
+            roughness: 0.62,
+            metalness: 0.04,
+            img: 'https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&w=900&q=85'
+          },
+          {
+            name: 'Nero Marquina Marble',
+            hex: '#222222',
+            threeHex: 0x222222,
+            roughness: 0.35,
+            metalness: 0.12,
+            img: 'https://images.unsplash.com/photo-1577140917170-285929fb55b7?auto=format&fit=crop&w=900&q=85'
+          }
+        ],
+        selectedSwatch: 0
+      },
+      {
+        id: 'kanso-chair',
+        name: 'Kanso Bouclé Lounge Chair',
+        category: 'Seating',
+        price: 1650,
+        dimensions: 'W 76 × D 80 × H 74 cm',
+        leadTime: '5–7 Weeks',
+        in3D: true,
+        waypointIndex: 2,
+        hotspotPos: { x: 4.1, y: 0.86, z: -3.25 },
+        focusTarget: { x: 4.1, y: 0.68, z: -3.25 },
+        description: 'Curved architectural shell chair wrapped in tactile wool-alpaca bouclé, balanced on sculpted solid walnut legs.',
+        swatches: [
+          {
+            name: 'Oatmeal Wool Bouclé',
+            hex: '#E5DEC9',
+            threeHex: 0xE5DEC9,
+            roughness: 0.92,
+            metalness: 0.01,
+            img: 'https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?auto=format&fit=crop&w=900&q=85'
+          },
+          {
+            name: 'Cognac Saddle Leather',
+            hex: '#9A5B32',
+            threeHex: 0x9A5B32,
+            roughness: 0.45,
+            metalness: 0.08,
+            img: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=900&q=85'
+          }
+        ],
+        selectedSwatch: 0
+      },
+      {
+        id: 'tecton-credenza',
+        name: 'Tecton Fluted Oak Credenza',
+        category: 'Storage',
+        price: 3120,
+        dimensions: 'W 210 × D 48 × H 72 cm',
+        leadTime: '6–8 Weeks',
+        in3D: false,
+        waypointIndex: 0,
+        description: 'Architectural sideboard featuring hand-milled vertical timber tambour doors, interior velvet-lined drawers, and a honed limestone top.',
+        swatches: [
+          {
+            name: 'Natural White Oak',
+            hex: '#C6A882',
+            img: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=900&q=85'
+          },
+          {
+            name: 'Dark Smoked Walnut',
+            hex: '#4A3628',
+            img: 'https://images.unsplash.com/photo-1538688525198-9b88f6f53126?auto=format&fit=crop&w=900&q=85'
+          }
+        ],
+        selectedSwatch: 0
+      },
+      {
+        id: 'alba-sconce',
+        name: 'Alba Alabaster Wall Sconce',
+        category: 'Lighting',
+        price: 640,
+        dimensions: 'W 18 × D 11 × H 42 cm',
+        leadTime: '2–3 Weeks',
+        in3D: false,
+        waypointIndex: 0,
+        description: 'Hand-turned Spanish translucent alabaster stone diffuser anchored by an unlacquered brushed brass backplate.',
+        swatches: [
+          {
+            name: 'Spanish Alabaster & Brass',
+            hex: '#EDE7DC',
+            img: 'https://images.unsplash.com/photo-1540932239986-30128078f3c5?auto=format&fit=crop&w=900&q=85'
+          }
+        ],
+        selectedSwatch: 0
+      }
+    ];
+
+    // 3D Street-View Floor Waypoints
+    const WAYPOINTS = [
+      {
+        id: 0,
+        name: 'Living Pavilion — South Terrace',
+        desc: 'Drag to pan 360° • Click floor target rings to walk • Tap pins to customize finishes.',
+        pos: { x: -1.7, y: 1.6, z: 2.7 },
+        initialYaw: 0.35,
+        initialPitch: -0.05
+      },
+      {
+        id: 1,
+        name: 'Lounge Center — Sora & Solis',
+        desc: 'Positioned between the Sora Modular Linen Sofa and Solis Honed Travertine Table.',
+        pos: { x: -1.6, y: 1.6, z: -0.1 },
+        initialYaw: 0.85,
+        initialPitch: -0.08
+      },
+      {
+        id: 2,
+        name: 'Executive Study — Kuro & Kanso',
+        desc: 'Quiet architectural workspace featuring the Kuro Monolith Desk and Kanso Bouclé Chair.',
+        pos: { x: 2.2, y: 1.6, z: -1.5 },
+        initialYaw: -1.35,
+        initialPitch: -0.06
+      },
+      {
+        id: 3,
+        name: 'Dressing Gallery — Vespera',
+        desc: 'Private dressing suite showcasing the Vespera Sliding Wardrobe and travertine ottoman.',
+        pos: { x: 1.8, y: 1.6, z: 2.3 },
+        initialYaw: -1.85,
+        initialPitch: -0.05
+      }
+    ];
+
+    // Material Showcase Tabs Data
+    const MATERIAL_TABS = [
+      {
+        badge: 'FSC® Certified • Zero-VOC Oil',
+        heading: 'Mortise & Tenon Joinery',
+        caption: 'Hand-sanded to a 400-grit satin sheen that deepens in warmth over decades of daily use.',
+        img: 'https://images.unsplash.com/photo-1611486212557-88be5ff6f941?auto=format&fit=crop&w=1400&q=85'
+      },
+      {
+        badge: 'Tivoli Quarry • Breathable Wax Seal',
+        heading: 'Vein-Cut Roman Travertine',
+        caption: 'Every slab is selected for linear mineral stratification and hand-honed to a velvety matte touch.',
+        img: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85'
+      },
+      {
+        badge: 'OEKO-TEX® Standard 100 • 680 GSM',
+        heading: 'Loomed Belgian Flax & Bouclé',
+        caption: 'Spun from long-staple European flax fibers for breathable, heirloom-grade upholstery.',
+        img: 'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=1400&q=85'
+      }
+    ];
+
+    // App State
+    let bag = [];
+    let wishlist = [];
+    let activeCategory = 'all';
+    let currentModalProductId = null;
+
+    // -------------------------------------------------------------------------
+    // 2. THREE.JS 3D ARCHITECTURAL SHOWROOM (WARM LUXURY GALLERY + NATURAL DRAG)
+    // -------------------------------------------------------------------------
+    let scene, camera, renderer, raycaster, mouse;
+    let ambientLight, sunLight, coveLight1, coveLight2, lampLight;
+    let dynamicMeshes = {};
+    let floorWaypointMeshes = [];
+    let hoveredWaypoint = null;
+
+    // Non-Mirrored Street-View Camera State (YXZ Euler Order)
+    let currentWaypointIndex = 0;
+    let camPos = new THREE.Vector3(WAYPOINTS[0].pos.x, WAYPOINTS[0].pos.y, WAYPOINTS[0].pos.z);
+    let targetCamPos = camPos.clone();
+    let yaw = WAYPOINTS[0].initialYaw;
+    let pitch = WAYPOINTS[0].initialPitch;
+    let targetYaw = yaw;
+    let targetPitch = pitch;
+    let fov = 64;
+    let targetFov = 64;
+
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let pointerDownX = 0;
+    let pointerDownY = 0;
+    let naturalGrabPan = true; // True = Google Street View Grab & Drag (non-mirrored)
+    let autoTour = false;
+    const keysPressed = {};
+
+    function init3DShowroom() {
+      const wrapper = document.getElementById('showroom-wrapper');
+      const canvas = document.getElementById('webgl-canvas');
+      if (!wrapper || !canvas) return;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xEDE8DF);
+      scene.fog = new THREE.FogExp2(0xEDE8DF, 0.015);
+
+      camera = new THREE.PerspectiveCamera(fov, wrapper.clientWidth / wrapper.clientHeight, 0.1, 80);
+      camera.rotation.order = 'YXZ'; // Ensures natural yaw + pitch without roll
+      camera.position.copy(camPos);
+
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+
+      raycaster = new THREE.Raycaster();
+      mouse = new THREE.Vector2();
+
+      setupGalleryLighting();
+      buildArchitecturalPavilion();
+      buildGalleryFurniture();
+      buildFloorWaypoints();
+      createMattertagsDOM();
+      bindShowroomControls(wrapper);
+
+      window.addEventListener('resize', onShowroomResize);
+      animate3D();
+    }
+
+    // Procedural Warm Oak Parquet Texture
+    function createOakFloorTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#C9B190';
+      ctx.fillRect(0, 0, 512, 512);
+
+      const planks = 8;
+      const plankH = 512 / planks;
+      for (let i = 0; i < planks; i++) {
+        const shade = (i % 3 === 0) ? '#C2A885' : (i % 2 === 0 ? '#CEB797' : '#C6AD8B');
+        ctx.fillStyle = shade;
+        ctx.fillRect(0, i * plankH, 512, plankH - 1.5);
+
+        // Subtle organic wood grain lines
+        ctx.strokeStyle = 'rgba(110, 82, 52, 0.12)';
+        ctx.lineWidth = 1;
+        for (let g = 0; g < 6; g++) {
+          ctx.beginPath();
+          const yPos = i * plankH + (g + 1) * (plankH / 7);
+          ctx.moveTo(0, yPos);
+          ctx.bezierCurveTo(170, yPos + 2, 340, yPos - 2, 512, yPos);
+          ctx.stroke();
+        }
+
+        // Plank seam
+        ctx.fillStyle = 'rgba(85, 65, 42, 0.25)';
+        ctx.fillRect(0, (i + 1) * plankH - 1.5, 512, 1.5);
+        const jointX = ((i * 197) % 420) + 40;
+        ctx.fillRect(jointX, i * plankH, 1.5, plankH);
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(5, 4);
+      return tex;
+    }
+
+    // Procedural Honed Roman Travertine Texture
+    function createTravertineTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#DFD6C7';
+      ctx.fillRect(0, 0, 256, 256);
+
+      for (let i = 0; i < 45; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(175, 162, 142, 0.24)' : 'rgba(248, 245, 238, 0.35)';
+        ctx.fillRect(0, Math.random() * 256, 256, 1 + Math.random() * 3);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function setupGalleryLighting() {
+      ambientLight = new THREE.HemisphereLight(0xFFFDF8, 0xD8CFC2, 0.92);
+      scene.add(ambientLight);
+
+      // Warm Architectural Sunlight streaming from West Garden Windows
+      sunLight = new THREE.DirectionalLight(0xFFF3DE, 1.45);
+      sunLight.position.set(-9, 6.5, -3.5);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = 2048;
+      sunLight.shadow.mapSize.height = 2048;
+      sunLight.shadow.camera.near = 1;
+      sunLight.shadow.camera.far = 26;
+      const d = 8.5;
+      sunLight.shadow.camera.left = -d;
+      sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.top = d;
+      sunLight.shadow.camera.bottom = -d;
+      sunLight.shadow.bias = -0.0005;
+      scene.add(sunLight);
+
+      coveLight1 = new THREE.PointLight(0xFFEBD2, 0.55, 12);
+      coveLight1.position.set(-2.0, 3.25, -0.5);
+      scene.add(coveLight1);
+
+      coveLight2 = new THREE.PointLight(0xFFEBD2, 0.50, 12);
+      coveLight2.position.set(3.2, 3.25, 0.2);
+      scene.add(coveLight2);
+
+      // Warm Glow from Aurelia Tripod Floor Lamp
+      lampLight = new THREE.PointLight(0xFFCF87, 0.85, 6.5);
+      lampLight.position.set(-3.6, 1.62, 0.4);
+      scene.add(lampLight);
+    }
+
+    function buildArchitecturalPavilion() {
+      const oakTex = createOakFloorTexture();
+      const floorMat = new THREE.MeshStandardMaterial({
+        map: oakTex,
+        roughness: 0.48,
+        metalness: 0.04
+      });
+
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(13, 10.5), floorMat);
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // Venetian Plaster Walls & Coffered Ceiling
+      const plasterMat = new THREE.MeshStandardMaterial({ color: 0xF5F2EC, roughness: 0.85, metalness: 0.01 });
+      const warmAccentWallMat = new THREE.MeshStandardMaterial({ color: 0xEAE4D9, roughness: 0.88, metalness: 0.01 });
+      const darkBronzeMat = new THREE.MeshStandardMaterial({ color: 0x262422, roughness: 0.35, metalness: 0.75 });
+      const oakTimberMat = new THREE.MeshStandardMaterial({ color: 0x8F7252, roughness: 0.55, metalness: 0.05 });
+
+      const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(13, 10.5), plasterMat);
+      ceiling.rotation.x = Math.PI / 2;
+      ceiling.position.y = 3.6;
+      scene.add(ceiling);
+
+      // Architectural Ceiling Timber Beams
+      for (let z = -3.8; z <= 3.8; z += 1.9) {
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(12.8, 0.12, 0.14), oakTimberMat);
+        beam.position.set(0, 3.54, z);
+        scene.add(beam);
+      }
+
+      // Perimeter Walls
+      const northWall = new THREE.Mesh(new THREE.BoxGeometry(13, 3.6, 0.2), plasterMat);
+      northWall.position.set(0, 1.8, -5.2);
+      northWall.receiveShadow = true;
+      scene.add(northWall);
+
+      const southWall = new THREE.Mesh(new THREE.BoxGeometry(13, 3.6, 0.2), plasterMat);
+      southWall.position.set(0, 1.8, 5.2);
+      southWall.receiveShadow = true;
+      scene.add(southWall);
+
+      const eastWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.6, 10.5), warmAccentWallMat);
+      eastWall.position.set(6.4, 1.8, 0);
+      eastWall.receiveShadow = true;
+      scene.add(eastWall);
+
+      // West Wall: Floor-to-Ceiling Architectural Gallery Windows + Sunlit Courtyard Backdrop
+      const westLeft = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.6, 2.4), plasterMat);
+      westLeft.position.set(-6.4, 1.8, 4.0);
+      scene.add(westLeft);
+
+      const westRight = new THREE.Mesh(new THREE.BoxGeometry(0.24, 3.6, 2.0), plasterMat);
+      westRight.position.set(-6.4, 1.8, -4.2);
+      scene.add(westRight);
+
+      // Bronze Window Mullions
+      [-2.8, -1.0, 0.8, 2.6].forEach(zPos => {
+        const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.12, 3.6, 0.08), darkBronzeMat);
+        mullion.position.set(-6.4, 1.8, zPos);
+        mullion.castShadow = true;
+        scene.add(mullion);
+      });
+
+      // Sunlit Exterior Courtyard Wall & Architectural Olive Planter outside Windows
+      const courtyardBackdrop = new THREE.Mesh(
+        new THREE.PlaneGeometry(18, 10),
+        new THREE.MeshBasicMaterial({ color: 0xF7F3EA })
+      );
+      courtyardBackdrop.rotation.y = Math.PI / 2;
+      courtyardBackdrop.position.set(-11, 2.5, 0);
+      scene.add(courtyardBackdrop);
+
+      // Exterior Architectural Pedestal & Foliage Silhouette
+      const extPlanter = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.38, 0.65, 20), warmAccentWallMat);
+      extPlanter.position.set(-8.2, 0.325, -1.2);
+      scene.add(extPlanter);
+
+      const foliageMat = new THREE.MeshStandardMaterial({ color: 0x6F7D65, roughness: 0.8 });
+      const canopy = new THREE.Mesh(new THREE.DodecahedronGeometry(0.85, 1), foliageMat);
+      canopy.position.set(-8.2, 1.55, -1.2);
+      scene.add(canopy);
+
+      // Vertical Oak Slat Divider between Living Pavilion & Executive Study
+      for (let z = -3.4; z <= 0.4; z += 0.24) {
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(0.06, 3.6, 0.045), oakTimberMat);
+        slat.position.set(0.6, 1.8, z);
+        slat.castShadow = true;
+        scene.add(slat);
+      }
+
+      // Partition Wall between Executive Study & Dressing Gallery
+      const studyPartition = new THREE.Mesh(new THREE.BoxGeometry(4.6, 3.6, 0.2), plasterMat);
+      studyPartition.position.set(4.1, 1.8, 0.6);
+      studyPartition.castShadow = true;
+      studyPartition.receiveShadow = true;
+      scene.add(studyPartition);
+
+      // Hand-Woven Wool Area Rug under Living Pavilion
+      const areaRug = new THREE.Mesh(
+        new THREE.BoxGeometry(4.3, 0.02, 3.4),
+        new THREE.MeshStandardMaterial({ color: 0xE7E0D3, roughness: 0.95 })
+      );
+      areaRug.position.set(-2.3, 0.01, -1.4);
+      areaRug.receiveShadow = true;
+      scene.add(areaRug);
+
+      // Framed Minimalist Canvas Art on North Plaster Wall
+      const artFrame = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.15, 0.05), darkBronzeMat);
+      artFrame.position.set(-2.2, 1.85, -5.07);
+      scene.add(artFrame);
+
+      const artCanvas = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.48, 1.03),
+        new THREE.MeshStandardMaterial({ color: 0xDFD7C8, roughness: 0.9 })
+      );
+      artCanvas.position.set(-2.2, 1.85, -5.04);
+      scene.add(artCanvas);
+    }
+
+    function buildGalleryFurniture() {
+      const oakBaseMat = new THREE.MeshStandardMaterial({ color: 0x9C7E5C, roughness: 0.5, metalness: 0.05 });
+      const travertineTex = createTravertineTexture();
+
+      // -----------------------------------------------------------------------
+      // 1. SORA MODULAR LINEN SOFA
+      // -----------------------------------------------------------------------
+      const sofaGroup = new THREE.Group();
+      sofaGroup.position.set(-3.1, 0, -1.5);
+
+      const sofaFabricMat = new THREE.MeshStandardMaterial({
+        color: PRODUCTS[0].swatches[0].threeHex,
+        roughness: 0.88,
+        metalness: 0.02
+      });
+
+      const oakPlinth = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.14, 2.55), oakBaseMat);
+      oakPlinth.position.y = 0.07;
+      oakPlinth.castShadow = true;
+      sofaGroup.add(oakPlinth);
+
+      const seatCushion = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.28, 2.62), sofaFabricMat);
+      seatCushion.position.y = 0.28;
+      seatCushion.castShadow = true;
+      seatCushion.receiveShadow = true;
+      sofaGroup.add(seatCushion);
+
+      const backrest = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.46, 2.62), sofaFabricMat);
+      backrest.position.set(-0.39, 0.62, 0);
+      backrest.castShadow = true;
+      sofaGroup.add(backrest);
+
+      const armLeft = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.36, 0.22), sofaFabricMat);
+      armLeft.position.set(0, 0.52, 1.2);
+      armLeft.castShadow = true;
+      sofaGroup.add(armLeft);
+
+      const armRight = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.36, 0.22), sofaFabricMat);
+      armRight.position.set(0, 0.52, -1.2);
+      armRight.castShadow = true;
+      sofaGroup.add(armRight);
+
+      // Accent Throw Pillows
+      const pillowMat = new THREE.MeshStandardMaterial({ color: 0xEAE4D7, roughness: 0.9 });
+      [-0.78, 0.78].forEach(zOff => {
+        const pillow = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.36, 0.42), pillowMat);
+        pillow.position.set(-0.18, 0.58, zOff);
+        pillow.rotation.z = -0.22;
+        pillow.castShadow = true;
+        sofaGroup.add(pillow);
+      });
+
+      scene.add(sofaGroup);
+      dynamicMeshes['sora-sofa'] = sofaFabricMat;
+
+      // -----------------------------------------------------------------------
+      // 2. SOLIS HONED TRAVERTINE TABLE
+      // -----------------------------------------------------------------------
+      const tableGroup = new THREE.Group();
+      tableGroup.position.set(-1.35, 0, -1.5);
+
+      const travertineMat = new THREE.MeshStandardMaterial({
+        map: travertineTex,
+        color: PRODUCTS[4].swatches[0].threeHex,
+        roughness: 0.62,
+        metalness: 0.04
+      });
+
+      const plinthBase = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.28, 0.92), travertineMat);
+      plinthBase.position.y = 0.14;
+      plinthBase.castShadow = true;
+      tableGroup.add(plinthBase);
+
+      const tableTop = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.07, 1.52), travertineMat);
+      tableTop.position.y = 0.315;
+      tableTop.castShadow = true;
+      tableTop.receiveShadow = true;
+      tableGroup.add(tableTop);
+
+      // Architectural Ceramic Vessel on Tabletop
+      const ceramicBowl = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.15, 0.09, 0.08, 24),
+        new THREE.MeshStandardMaterial({ color: 0x3D3B38, roughness: 0.5 })
+      );
+      ceramicBowl.position.set(0.05, 0.39, -0.22);
+      ceramicBowl.castShadow = true;
+      tableGroup.add(ceramicBowl);
+
+      scene.add(tableGroup);
+      dynamicMeshes['solis-table'] = travertineMat;
+
+      // -----------------------------------------------------------------------
+      // 3. AURELIA TRIPOD FLOOR LAMP
+      // -----------------------------------------------------------------------
+      const lampGroup = new THREE.Group();
+      lampGroup.position.set(-3.6, 0, 0.4);
+
+      const tripodMat = new THREE.MeshStandardMaterial({
+        color: PRODUCTS[2].swatches[0].threeHex,
+        roughness: 0.48,
+        metalness: 0.12
+      });
+
+      for (let i = 0; i < 3; i++) {
+        const angle = (i * Math.PI * 2) / 3;
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.024, 1.42, 12), tripodMat);
+        leg.position.set(Math.cos(angle) * 0.16, 0.7, Math.sin(angle) * 0.16);
+        leg.rotation.z = Math.cos(angle) * 0.14;
+        leg.rotation.x = -Math.sin(angle) * 0.14;
+        leg.castShadow = true;
+        lampGroup.add(leg);
+      }
+
+      const drumShade = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.30, 0.36, 32, 1, true),
+        new THREE.MeshStandardMaterial({
+          color: 0xFAF6EE,
+          emissive: 0xFFE6BE,
+          emissiveIntensity: 0.45,
+          roughness: 0.85,
+          side: THREE.DoubleSide
+        })
+      );
+      drumShade.position.y = 1.54;
+      lampGroup.add(drumShade);
+
+      scene.add(lampGroup);
+      dynamicMeshes['aurelia-lamp'] = tripodMat;
+
+      // -----------------------------------------------------------------------
+      // 4. KURO MONOLITH DESK (Executive Study)
+      // -----------------------------------------------------------------------
+      const deskGroup = new THREE.Group();
+      deskGroup.position.set(4.1, 0, -2.1);
+
+      const deskMat = new THREE.MeshStandardMaterial({
+        color: PRODUCTS[1].swatches[0].threeHex,
+        roughness: 0.45,
+        metalness: 0.08
+      });
+
+      const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.72, 0.08), deskMat);
+      leftLeg.position.set(0, 0.36, -0.92);
+      leftLeg.castShadow = true;
+      deskGroup.add(leftLeg);
+
+      const drawerBox = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.48, 0.64), deskMat);
+      drawerBox.position.set(0.05, 0.24, 0.6);
+      drawerBox.castShadow = true;
+      deskGroup.add(drawerBox);
+
+      const desktop = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.065, 2.12), deskMat);
+      desktop.position.set(0, 0.74, -0.02);
+      desktop.castShadow = true;
+      deskGroup.add(desktop);
+
+      // Brass Desk Task Lamp Accent
+      const brassAccent = new THREE.MeshStandardMaterial({ color: 0xB08D57, roughness: 0.28, metalness: 0.82 });
+      const deskLampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.02, 20), brassAccent);
+      deskLampBase.position.set(-0.2, 0.78, -0.65);
+      deskGroup.add(deskLampBase);
+
+      const deskLampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.36, 12), brassAccent);
+      deskLampStem.position.set(-0.2, 0.96, -0.65);
+      deskGroup.add(deskLampStem);
+
+      const deskLampDome = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), brassAccent);
+      deskLampDome.position.set(-0.16, 1.12, -0.65);
+      deskGroup.add(deskLampDome);
+
+      scene.add(deskGroup);
+      dynamicMeshes['kuro-desk'] = deskMat;
+
+      // -----------------------------------------------------------------------
+      // 5. KANSO BOUCLÉ LOUNGE CHAIR
+      // -----------------------------------------------------------------------
+      const chairGroup = new THREE.Group();
+      chairGroup.position.set(4.1, 0, -3.25);
+      chairGroup.rotation.y = 0.32;
+
+      const chairMat = new THREE.MeshStandardMaterial({
+        color: PRODUCTS[5].swatches[0].threeHex,
+        roughness: 0.92,
+        metalness: 0.01
+      });
+
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.16, 0.64), chairMat);
+      seat.position.y = 0.42;
+      seat.castShadow = true;
+      chairGroup.add(seat);
+
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.46, 0.15), chairMat);
+      back.position.set(0, 0.66, -0.25);
+      back.rotation.x = -0.2;
+      back.castShadow = true;
+      chairGroup.add(back);
+
+      [[-0.26, -0.24], [0.26, -0.24], [-0.26, 0.24], [0.26, 0.24]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.015, 0.36, 10), oakBaseMat);
+        leg.position.set(lx, 0.18, lz);
+        leg.castShadow = true;
+        chairGroup.add(leg);
+      });
+
+      scene.add(chairGroup);
+      dynamicMeshes['kanso-chair'] = chairMat;
+
+      // -----------------------------------------------------------------------
+      // 6. VESPERA SLIDING WARDROBE (Dressing Gallery)
+      // -----------------------------------------------------------------------
+      const wardrobeGroup = new THREE.Group();
+      wardrobeGroup.position.set(4.2, 0, 3.0);
+
+      const wardrobeMat = new THREE.MeshStandardMaterial({
+        color: PRODUCTS[3].swatches[0].threeHex,
+        roughness: 0.42,
+        metalness: 0.05
+      });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 2.36, 2.42), wardrobeMat);
+      body.position.y = 1.18;
+      body.castShadow = true;
+      wardrobeGroup.add(body);
+
+      // Fluted Frosted Glass Sliding Door Panel
+      const glassDoor = new THREE.Mesh(
+        new THREE.BoxGeometry(0.03, 2.22, 1.04),
+        new THREE.MeshStandardMaterial({ color: 0xE2E6E8, roughness: 0.22, metalness: 0.12 })
+      );
+      glassDoor.position.set(-0.31, 1.18, 0.54);
+      wardrobeGroup.add(glassDoor);
+
+      // Recessed Vertical Bronze Handles
+      [-0.12, 1.1].forEach(zPos => {
+        const pull = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.56, 0.02), brassAccent);
+        pull.position.set(-0.325, 1.15, zPos);
+        wardrobeGroup.add(pull);
+      });
+
+      // Dressing Room Travertine & Bouclé Ottoman
+      const ottoman = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.44, 0.44, 0.42, 24),
+        new THREE.MeshStandardMaterial({ color: 0xE5DEC9, roughness: 0.9 })
+      );
+      ottoman.position.set(-1.35, 0.21, 0);
+      ottoman.castShadow = true;
+      wardrobeGroup.add(ottoman);
+
+      scene.add(wardrobeGroup);
+      dynamicMeshes['vespera-wardrobe'] = wardrobeMat;
+    }
+
+    // Build Street-View Floor Waypoint Target Rings
+    function buildFloorWaypoints() {
+      WAYPOINTS.forEach((wp, idx) => {
+        const group = new THREE.Group();
+        group.position.set(wp.pos.x, 0.015, wp.pos.z);
+
+        const outerRing = new THREE.Mesh(
+          new THREE.RingGeometry(0.27, 0.35, 36),
+          new THREE.MeshBasicMaterial({
+            color: idx === 0 ? 0xB08D57 : 0xFFFFFF,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.9
+          })
+        );
+        outerRing.rotation.x = -Math.PI / 2;
+        group.add(outerRing);
+
+        const innerDisc = new THREE.Mesh(
+          new THREE.CircleGeometry(0.26, 32),
+          new THREE.MeshBasicMaterial({
+            color: 0x141414,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.28
+          })
+        );
+        innerDisc.rotation.x = -Math.PI / 2;
+        innerDisc.userData = { waypointIndex: idx };
+        group.add(innerDisc);
+
+        scene.add(group);
+        floorWaypointMeshes.push({ group, outerRing, innerDisc, index: idx });
+      });
+    }
+
+    // Create Floating 3D Brass Mattertags
+    function createMattertagsDOM() {
+      const layer = document.getElementById('mattertags-layer');
+      const itemsIn3D = PRODUCTS.filter(p => p.in3D);
+
+      layer.innerHTML = itemsIn3D.map(item => `
+        <button
+          id="mattertag-${item.id}"
+          onclick="openInspector('${item.id}')"
+          class="mattertag-pin group flex items-center gap-2 focus:outline-none"
+          aria-label="Inspect ${item.name} in 3D"
+        >
+          <span class="pin-pulse-ring"></span>
+          <span class="w-7 h-7 rounded-full bg-alabaster/95 border-2 border-brass text-obsidian flex items-center justify-center shadow-md group-hover:scale-110 group-hover:bg-obsidian group-hover:text-alabaster transition-all">
+            <span class="w-2 h-2 rounded-full bg-current"></span>
+          </span>
+          <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-alabaster/95 backdrop-blur-md border border-obsidian/10 text-[11px] font-medium text-obsidian shadow-md whitespace-nowrap">
+            ${item.name}
+          </span>
+        </button>
+      `).join('');
+    }
+
+    function updateMattertagsProjection() {
+      const wrapper = document.getElementById('showroom-wrapper');
+      if (!wrapper || !camera) return;
+      const width = wrapper.clientWidth;
+      const height = wrapper.clientHeight;
+
+      PRODUCTS.filter(p => p.in3D).forEach(item => {
+        const el = document.getElementById(`mattertag-${item.id}`);
+        if (!el) return;
+
+        const pos3D = new THREE.Vector3(item.hotspotPos.x, item.hotspotPos.y, item.hotspotPos.z);
+        const dist = camera.position.distanceTo(pos3D);
+        const projected = pos3D.clone().project(camera);
+
+        if (projected.z > 1 || dist > 11.5) {
+          el.style.opacity = '0';
+          el.style.pointerEvents = 'none';
+          return;
+        }
+
+        const x = (projected.x * 0.5 + 0.5) * width;
+        const y = (-(projected.y * 0.5) + 0.5) * height;
+
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.opacity = '1';
+        el.style.pointerEvents = 'auto';
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // FIXED NON-MIRRORED STREET-VIEW POINTER DRAG & KEYBOARD CONTROLS
+    // -------------------------------------------------------------------------
+    function bindShowroomControls(wrapper) {
+      wrapper.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button') || e.target.closest('aside') || e.target.closest('canvas#minimap-canvas')) return;
+        isDragging = true;
+        autoTour = false;
+        updateAutoTourButton();
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        pointerDownX = e.clientX;
+        pointerDownY = e.clientY;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (isDragging) {
+          const dx = e.clientX - dragStartX;
+          const dy = e.clientY - dragStartY;
+          dragStartX = e.clientX;
+          dragStartY = e.clientY;
+
+          // With camera.rotation.order = 'YXZ':
+          // Adding (+dx, +dy) turns the camera so the 3D scene moves 1:1 with your cursor (natural Google Street-View grab-and-pan, not mirrored!)
+          const sign = naturalGrabPan ? 1 : -1;
+          targetYaw += sign * dx * 0.0038;
+          targetPitch += sign * dy * 0.0034;
+          targetPitch = Math.max(-0.75, Math.min(0.7, targetPitch));
+        } else {
+          const rect = wrapper.getBoundingClientRect();
+          if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+            mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            checkWaypointHover();
+          }
+        }
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+
+        const moveDist = Math.hypot(e.clientX - pointerDownX, e.clientY - pointerDownY);
+        if (moveDist < 6 && hoveredWaypoint !== null) {
+          walkToWaypoint(hoveredWaypoint);
+        }
+      });
+
+      wrapper.addEventListener('wheel', (e) => {
+        // Only zoom if user is hovering over canvas and not scrolling page at extreme edges, or prevent default inside viewport
+        e.preventDefault();
+        adjustZoom(e.deltaY * 0.025);
+      }, { passive: false });
+
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+        keysPressed[e.key.toLowerCase()] = true;
+      });
+      window.addEventListener('keyup', (e) => {
+        keysPressed[e.key.toLowerCase()] = false;
+      });
+
+      // Floorplan Minimap Click Teleport
+      const minimap = document.getElementById('minimap-canvas');
+      minimap.addEventListener('click', (e) => {
+        const rect = minimap.getBoundingClientRect();
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+
+        let nearestIdx = 0;
+        let minD = Infinity;
+        WAYPOINTS.forEach((wp, idx) => {
+          const px = ((wp.pos.x + 6.5) / 13) * minimap.width;
+          const py = ((wp.pos.z + 5.25) / 10.5) * minimap.height;
+          const d = Math.hypot(mx - px, my - py);
+          if (d < minD) {
+            minD = d;
+            nearestIdx = idx;
+          }
+        });
+        walkToWaypoint(nearestIdx);
+      });
+    }
+
+    function togglePanDirection() {
+      naturalGrabPan = !naturalGrabPan;
+      showToast(naturalGrabPan ? 'Drag Control: Natural Street-View Grab' : 'Drag Control: Inverted Look');
+    }
+
+    function checkWaypointHover() {
+      raycaster.setFromCamera(mouse, camera);
+      const discs = floorWaypointMeshes.map(w => w.innerDisc);
+      const intersects = raycaster.intersectObjects(discs);
+
+      const pill = document.getElementById('waypoint-hover-pill');
+      const pillText = document.getElementById('waypoint-hover-text');
+
+      if (intersects.length > 0) {
+        const idx = intersects[0].object.userData.waypointIndex;
+        hoveredWaypoint = idx;
+        pillText.textContent = `Step to ${WAYPOINTS[idx].name}`;
+        pill.classList.remove('hidden');
+        document.getElementById('showroom-wrapper').style.cursor = 'pointer';
+      } else {
+        hoveredWaypoint = null;
+        pill.classList.add('hidden');
+        if (!isDragging) {
+          document.getElementById('showroom-wrapper').style.cursor = 'grab';
+        }
+      }
+    }
+
+    function walkToWaypoint(index) {
+      const wp = WAYPOINTS[index];
+      if (!wp) return;
+
+      currentWaypointIndex = index;
+      targetCamPos.set(wp.pos.x, wp.pos.y, wp.pos.z);
+      targetYaw = wp.initialYaw;
+      targetPitch = wp.initialPitch;
+
+      document.getElementById('hud-zone-counter').textContent = `Zone 0${index + 1} / 0${WAYPOINTS.length}`;
+      document.getElementById('hud-zone-title').textContent = wp.name;
+      document.getElementById('hud-zone-desc').textContent = wp.desc;
+
+      document.querySelectorAll('.wp-pill').forEach((btn, idx) => {
+        if (idx === index) {
+          btn.classList.remove('text-warmgrey', 'hover:bg-stone');
+          btn.classList.add('bg-obsidian', 'text-alabaster');
+        } else {
+          btn.classList.remove('bg-obsidian', 'text-alabaster');
+          btn.classList.add('text-warmgrey', 'hover:bg-stone');
+        }
+      });
+
+      floorWaypointMeshes.forEach((item, idx) => {
+        item.outerRing.material.color.setHex(idx === index ? 0xB08D57 : 0xFFFFFF);
+      });
+    }
+
+    function adjustZoom(delta) {
+      targetFov = Math.max(36, Math.min(78, targetFov + delta));
+    }
+
+    function toggleAutoTour() {
+      autoTour = !autoTour;
+      updateAutoTourButton();
+    }
+
+    function updateAutoTourButton() {
+      const btn = document.getElementById('btn-auto-tour');
+      if (!btn) return;
+      if (autoTour) {
+        btn.classList.add('bg-obsidian', 'text-alabaster');
+      } else {
+        btn.classList.remove('bg-obsidian', 'text-alabaster');
+      }
+    }
+
+    function toggleFullscreen3D() {
+      const wrapper = document.getElementById('showroom-wrapper');
+      const icon = document.getElementById('fullscreen-icon');
+      wrapper.classList.toggle('is-fullscreen');
+      const isFull = wrapper.classList.contains('is-fullscreen');
+      icon.setAttribute('data-lucide', isFull ? 'minimize-2' : 'maximize-2');
+      lucide.createIcons();
+      setTimeout(onShowroomResize, 60);
+    }
+
+    function setLightingMood(mood) {
+      const dayBtn = document.getElementById('btn-mood-day');
+      const eveBtn = document.getElementById('btn-mood-evening');
+
+      if (mood === 'day') {
+        sunLight.color.setHex(0xFFF3DE);
+        sunLight.intensity = 1.45;
+        ambientLight.intensity = 0.92;
+        coveLight1.intensity = 0.55;
+        coveLight2.intensity = 0.50;
+        lampLight.intensity = 0.85;
+        scene.background.setHex(0xEDE8DF);
+        scene.fog.color.setHex(0xEDE8DF);
+
+        dayBtn.classList.add('bg-obsidian', 'text-alabaster');
+        dayBtn.classList.remove('text-warmgrey');
+        eveBtn.classList.remove('bg-obsidian', 'text-alabaster');
+        eveBtn.classList.add('text-warmgrey');
+      } else {
+        sunLight.color.setHex(0xF5B971);
+        sunLight.intensity = 0.45;
+        ambientLight.intensity = 0.52;
+        coveLight1.intensity = 1.05;
+        coveLight2.intensity = 1.05;
+        lampLight.intensity = 1.65;
+        scene.background.setHex(0xD8CFC2);
+        scene.fog.color.setHex(0xD8CFC2);
+
+        eveBtn.classList.add('bg-obsidian', 'text-alabaster');
+        eveBtn.classList.remove('text-warmgrey');
+        dayBtn.classList.remove('bg-obsidian', 'text-alabaster');
+        dayBtn.classList.add('text-warmgrey');
+      }
+    }
+
+    function drawMinimap() {
+      const canvas = document.getElementById('minimap-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Room Walls
+      ctx.strokeStyle = 'rgba(20, 20, 20, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(6, 6, w - 12, h - 12);
+
+      // Oak Slats Divider
+      const slatX = ((0.6 + 6.5) / 13) * w;
+      ctx.strokeStyle = 'rgba(176, 141, 87, 0.5)';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(slatX, 6);
+      ctx.lineTo(slatX, h * 0.56);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Study Partition
+      const divY = ((0.6 + 5.25) / 10.5) * h;
+      ctx.strokeStyle = 'rgba(20, 20, 20, 0.35)';
+      ctx.beginPath();
+      ctx.moveTo(slatX + 12, divY);
+      ctx.lineTo(w - 6, divY);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(92, 88, 82, 0.65)';
+      ctx.font = '600 7.5px Inter, sans-serif';
+      ctx.fillText('LIVING', 14, 20);
+      ctx.fillText('STUDY', slatX + 16, 20);
+      ctx.fillText('DRESSING', slatX + 14, h - 12);
+
+      // Waypoint Dots
+      WAYPOINTS.forEach((wp, idx) => {
+        const px = ((wp.pos.x + 6.5) / 13) * w;
+        const py = ((wp.pos.z + 5.25) / 10.5) * h;
+
+        ctx.beginPath();
+        ctx.arc(px, py, idx === currentWaypointIndex ? 4.5 : 3, 0, Math.PI * 2);
+        ctx.fillStyle = idx === currentWaypointIndex ? '#B08D57' : 'rgba(20, 20, 20, 0.35)';
+        ctx.fill();
+      });
+
+      // User Position & Rotating FOV Radar Cone
+      const ux = ((camPos.x + 6.5) / 13) * w;
+      const uy = ((camPos.z + 5.25) / 10.5) * h;
+
+      const forwardX = -Math.sin(yaw);
+      const forwardZ = -Math.cos(yaw);
+      const angle2D = Math.atan2(forwardZ, forwardX);
+
+      ctx.save();
+      ctx.translate(ux, uy);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, 24, angle2D - 0.45, angle2D + 0.45);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(176, 141, 87, 0.28)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(0, 0, 3.8, 0, Math.PI * 2);
+      ctx.fillStyle = '#141414';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animate3D() {
+      requestAnimationFrame(animate3D);
+
+      if (autoTour && !isDragging) {
+        targetYaw -= 0.002;
+      }
+
+      // WASD / Arrow Keys Walk
+      const moveSpeed = 0.05;
+      const forwardX = -Math.sin(yaw);
+      const forwardZ = -Math.cos(yaw);
+      const rightX = Math.cos(yaw);
+      const rightZ = -Math.sin(yaw);
+
+      if (keysPressed['w'] || keysPressed['arrowup']) {
+        targetCamPos.x += forwardX * moveSpeed;
+        targetCamPos.z += forwardZ * moveSpeed;
+      }
+      if (keysPressed['s'] || keysPressed['arrowdown']) {
+        targetCamPos.x -= forwardX * moveSpeed;
+        targetCamPos.z -= forwardZ * moveSpeed;
+      }
+      if (keysPressed['a'] || keysPressed['arrowleft']) {
+        targetCamPos.x -= rightX * moveSpeed;
+        targetCamPos.z -= rightZ * moveSpeed;
+      }
+      if (keysPressed['d'] || keysPressed['arrowright']) {
+        targetCamPos.x += rightX * moveSpeed;
+        targetCamPos.z += rightZ * moveSpeed;
+      }
+
+      targetCamPos.x = Math.max(-5.2, Math.min(5.2, targetCamPos.x));
+      targetCamPos.z = Math.max(-4.2, Math.min(4.2, targetCamPos.z));
+
+      // Smooth Inertial Damping
+      camPos.lerp(targetCamPos, 0.085);
+      yaw += (targetYaw - yaw) * 0.12;
+      pitch += (targetPitch - pitch) * 0.12;
+      fov += (targetFov - fov) * 0.12;
+
+      camera.position.copy(camPos);
+      camera.rotation.y = yaw;
+      camera.rotation.x = pitch;
+
+      if (Math.abs(camera.fov - fov) > 0.01) {
+        camera.fov = fov;
+        camera.updateProjectionMatrix();
+      }
+
+      // Pulse Floor Waypoint Rings
+      const pulse = 1 + Math.sin(performance.now() * 0.004) * 0.08;
+      floorWaypointMeshes.forEach((item, idx) => {
+        item.outerRing.scale.set(
+          idx === currentWaypointIndex ? pulse : 1,
+          idx === currentWaypointIndex ? pulse : 1,
+          1
+        );
+      });
+
+      updateMattertagsProjection();
+      drawMinimap();
+      renderer.render(scene, camera);
+    }
+
+    function onShowroomResize() {
+      const wrapper = document.getElementById('showroom-wrapper');
+      if (!wrapper || !renderer) return;
+      camera.aspect = wrapper.clientWidth / wrapper.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(wrapper.clientWidth, wrapper.clientHeight);
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. 3D INSPECTOR DRAWER & LIVE MATERIAL SWATCH SWITCHING
+    // -------------------------------------------------------------------------
+    function openInspector(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+
+      autoTour = false;
+      updateAutoTourButton();
+
+      // Glide camera to optimal viewpoint for this piece
+      const wp = WAYPOINTS[product.waypointIndex];
+      currentWaypointIndex = product.waypointIndex;
+      targetCamPos.set(wp.pos.x, wp.pos.y, wp.pos.z);
+
+      const dx = product.focusTarget.x - wp.pos.x;
+      const dy = product.focusTarget.y - wp.pos.y;
+      const dz = product.focusTarget.z - wp.pos.z;
+      const horiz = Math.hypot(dx, dz);
+
+      targetYaw = Math.atan2(-dx, -dz);
+      targetPitch = Math.atan2(dy, horiz);
+
+      document.getElementById('insp-category').textContent = product.category;
+      document.getElementById('insp-title').textContent = product.name;
+      document.getElementById('insp-price').textContent = `$${product.price.toLocaleString()}`;
+      document.getElementById('insp-dims').textContent = product.dimensions;
+      document.getElementById('insp-desc').textContent = product.description;
+      document.getElementById('insp-lead').textContent = product.leadTime;
+
+      renderInspectorSwatches(product);
+
+      document.getElementById('insp-add-bag').onclick = () => addToBag(product.id);
+      document.getElementById('insp-open-modal').onclick = () => openProductModal(product.id);
+
+      document.getElementById('inspector-panel').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function renderInspectorSwatches(product) {
+      const container = document.getElementById('insp-swatches');
+      container.innerHTML = product.swatches.map((sw, idx) => `
+        <button
+          onclick="applyMaterialSwatch('${product.id}', ${idx})"
+          class="w-full flex items-center justify-between p-3 rounded-2xl border text-left transition-all ${idx === product.selectedSwatch ? 'border-obsidian bg-stone' : 'border-obsidian/10 hover:border-obsidian/30'}"
+        >
+          <div class="flex items-center gap-3">
+            <span class="w-5 h-5 rounded-full border border-obsidian/20 shadow-inner" style="background-color: ${sw.hex};"></span>
+            <span class="text-xs font-medium text-obsidian">${sw.name}</span>
+          </div>
+          ${idx === product.selectedSwatch ? '<span class="text-[10px] font-semibold uppercase tracking-wider text-brass">Selected</span>' : ''}
+        </button>
+      `).join('');
+    }
+
+    function applyMaterialSwatch(productId, swatchIndex) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+
+      product.selectedSwatch = swatchIndex;
+      const swatch = product.swatches[swatchIndex];
+
+      // Update 3D WebGL Material if piece is in the 3D Showroom
+      const meshMat = dynamicMeshes[productId];
+      if (meshMat && swatch.threeHex !== undefined) {
+        meshMat.color.setHex(swatch.threeHex);
+        meshMat.roughness = swatch.roughness;
+        meshMat.metalness = swatch.metalness;
+        meshMat.needsUpdate = true;
+      }
+
+      renderInspectorSwatches(product);
+      renderProductGrid();
+      if (currentModalProductId === productId) {
+        openProductModal(productId);
+      }
+      showToast(`Finish Updated: ${swatch.name}`);
+    }
+
+    function closeInspector() {
+      document.getElementById('inspector-panel').classList.add('hidden');
+    }
+
+    function viewProductIn3D(productId) {
+      closeProductModal();
+      const section = document.getElementById('showroom-section');
+      if (section) {
+        section.scrollIntoView({ behavior: 'smooth' });
+      }
+      setTimeout(() => openInspector(productId), 350);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. CURATED RECOMMENDATIONS GRID & PRODUCT CONFIGURATOR MODAL
+    // -------------------------------------------------------------------------
+    function renderProductGrid() {
+      const grid = document.getElementById('product-grid');
+      if (!grid) return;
+
+      const filtered = activeCategory === 'all'
+        ? PRODUCTS
+        : PRODUCTS.filter(p => p.category === activeCategory);
+
+      grid.innerHTML = filtered.map(item => {
+        const currentSw = item.swatches[item.selectedSwatch];
+        const isSaved = wishlist.includes(item.id);
+
+        return `
+          <article class="bg-white border border-obsidian/10 rounded-3xl overflow-hidden flex flex-col justify-between hover:shadow-[0_20px_45px_-15px_rgba(20,20,20,0.12)] transition-all duration-300 group">
+            <div>
+              <!-- Image Header -->
+              <div class="relative aspect-[4/3] bg-stone overflow-hidden">
+                <img
+                  src="${currentSw.img}"
+                  onerror="this.src='https://placehold.co/800x600/E6E1D8/141414?text=${encodeURIComponent(item.name)}'"
+                  alt="${item.name}"
+                  onclick="openProductModal('${item.id}')"
+                  class="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-700"
+                />
+                <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-alabaster/90 backdrop-blur-md text-[10px] font-semibold tracking-[0.16em] uppercase text-obsidian">
+                  ${item.category}
+                </span>
+                <button
+                  onclick="toggleWishlist('${item.id}')"
+                  aria-label="Save to Moodboard"
+                  class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-alabaster/90 backdrop-blur-md flex items-center justify-center hover:scale-105 transition-transform"
+                >
+                  <i data-lucide="heart" class="w-4 h-4 ${isSaved ? 'fill-brass text-brass' : 'text-obsidian'}"></i>
+                </button>
+              </div>
+
+              <!-- Body Content -->
+              <div class="p-5">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 onclick="openProductModal('${item.id}')" class="font-serif text-xl font-medium text-obsidian cursor-pointer hover:text-brass transition-colors leading-snug">
+                    ${item.name}
+                  </h3>
+                  <span class="font-serif text-lg font-semibold text-obsidian shrink-0">$${item.price.toLocaleString()}</span>
+                </div>
+                <p class="text-[11px] text-warmgrey mt-1">${currentSw.name}</p>
+
+                <!-- Live Swatch Dots -->
+                <div class="mt-4 pt-3.5 border-t border-obsidian/10 flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    ${item.swatches.map((sw, idx) => `
+                      <button
+                        onclick="applyMaterialSwatch('${item.id}', ${idx})"
+                        title="${sw.name}"
+                        class="w-4.5 h-4.5 rounded-full border border-obsidian/20 transition-transform ${idx === item.selectedSwatch ? 'ring-2 ring-offset-2 ring-obsidian scale-110' : 'opacity-80 hover:opacity-100'}"
+                        style="background-color: ${sw.hex}; width: 18px; height: 18px;"
+                      ></button>
+                    `).join('')}
+                  </div>
+                  <span class="text-[10px] text-warmgrey">${item.leadTime}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Footer -->
+            <div class="px-5 py-3.5 bg-alabaster border-t border-obsidian/10 flex items-center justify-between gap-2">
+              ${item.in3D ? `
+                <button
+                  onclick="viewProductIn3D('${item.id}')"
+                  class="px-3.5 py-2 rounded-full border border-obsidian/20 text-obsidian text-[11px] font-medium tracking-wider uppercase hover:border-brass hover:text-brass transition-colors inline-flex items-center gap-1.5"
+                >
+                  <i data-lucide="compass" class="w-3.5 h-3.5 text-brass"></i>
+                  View in 3D
+                </button>
+              ` : `
+                <button
+                  onclick="openProductModal('${item.id}')"
+                  class="px-3.5 py-2 rounded-full border border-obsidian/20 text-obsidian text-[11px] font-medium tracking-wider uppercase hover:bg-stone transition-colors"
+                >
+                  Configure
+                </button>
+              `}
+              <button
+                onclick="addToBag('${item.id}')"
+                class="px-4 py-2 rounded-full bg-obsidian text-alabaster text-[11px] font-medium tracking-wider uppercase hover:bg-brass transition-colors"
+              >
+                + Bag
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.classList.remove('bg-obsidian', 'text-alabaster');
+          b.classList.add('bg-stone', 'text-warmgrey');
+        });
+        btn.classList.remove('bg-stone', 'text-warmgrey');
+        btn.classList.add('bg-obsidian', 'text-alabaster');
+
+        activeCategory = btn.getAttribute('data-category');
+        renderProductGrid();
+      });
+    });
+
+    function openProductModal(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+
+      currentModalProductId = productId;
+      const currentSw = product.swatches[product.selectedSwatch];
+
+      document.getElementById('modal-img').src = currentSw.img;
+      document.getElementById('modal-cat-badge').textContent = product.category;
+      document.getElementById('modal-title').textContent = product.name;
+      document.getElementById('modal-price').textContent = `$${product.price.toLocaleString()}`;
+      document.getElementById('modal-dims').textContent = product.dimensions;
+      document.getElementById('modal-desc').textContent = product.description;
+
+      document.getElementById('modal-swatches').innerHTML = product.swatches.map((sw, idx) => `
+        <button
+          onclick="applyMaterialSwatch('${product.id}', ${idx})"
+          class="w-full flex items-center justify-between p-3 rounded-2xl border text-left transition-all ${idx === product.selectedSwatch ? 'border-obsidian bg-stone' : 'border-obsidian/10 hover:border-obsidian/30'}"
+        >
+          <div class="flex items-center gap-3">
+            <span class="w-5 h-5 rounded-full border border-obsidian/20" style="background-color: ${sw.hex};"></span>
+            <span class="text-xs font-medium text-obsidian">${sw.name}</span>
+          </div>
+          ${idx === product.selectedSwatch ? '<span class="text-[10px] font-semibold uppercase tracking-wider text-brass">Selected</span>' : ''}
+        </button>
+      `).join('');
+
+      document.getElementById('modal-add-bag').onclick = () => {
+        addToBag(product.id);
+        closeProductModal();
+      };
+
+      const view3DBtn = document.getElementById('modal-view-3d');
+      if (product.in3D) {
+        view3DBtn.classList.remove('hidden');
+        view3DBtn.onclick = () => viewProductIn3D(product.id);
+      } else {
+        view3DBtn.classList.add('hidden');
+      }
+
+      const wishBtn = document.getElementById('modal-wishlist-btn');
+      wishBtn.textContent = wishlist.includes(product.id) ? 'Saved in Moodboard' : 'Save to Moodboard';
+      wishBtn.onclick = () => {
+        toggleWishlist(product.id);
+        wishBtn.textContent = wishlist.includes(product.id) ? 'Saved in Moodboard' : 'Save to Moodboard';
+      };
+
+      document.getElementById('product-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal').classList.add('hidden');
+      currentModalProductId = null;
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. STUDIO TABS, SEARCH, BAG & MOODBOARD DRAWERS
+    // -------------------------------------------------------------------------
+    function selectMaterialTab(index) {
+      const data = MATERIAL_TABS[index];
+      if (!data) return;
+
+      document.querySelectorAll('.mat-tab').forEach((tab, idx) => {
+        if (idx === index) {
+          tab.classList.add('border-obsidian', 'bg-stone');
+          tab.classList.remove('border-obsidian/10');
+        } else {
+          tab.classList.remove('border-obsidian', 'bg-stone');
+          tab.classList.add('border-obsidian/10');
+        }
+      });
+
+      const img = document.getElementById('material-showcase-img');
+      img.style.opacity = '0.35';
+      setTimeout(() => {
+        img.src = data.img;
+        document.getElementById('material-badge').textContent = data.badge;
+        document.getElementById('material-heading').textContent = data.heading;
+        document.getElementById('material-caption').textContent = data.caption;
+        img.style.opacity = '1';
+      }, 180);
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function openSearchModal() {
+      document.getElementById('search-modal').classList.remove('hidden');
+      const input = document.getElementById('search-input');
+      input.value = '';
+      handleSearch('');
+      setTimeout(() => input.focus(), 50);
+    }
+
+    function closeSearchModal() {
+      document.getElementById('search-modal').classList.add('hidden');
+    }
+
+    function handleSearch(query) {
+      const q = query.trim().toLowerCase();
+      const results = PRODUCTS.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.category.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q)
+      );
+
+      document.getElementById('search-results').innerHTML = results.map(p => {
+        const sw = p.swatches[p.selectedSwatch];
+        return `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-stone/70 hover:bg-stone transition-colors">
+            <div class="flex items-center gap-3">
+              <img src="${sw.img}" alt="${p.name}" class="w-12 h-12 rounded-xl object-cover" />
+              <div>
+                <h4 class="font-serif text-base font-medium text-obsidian">${p.name}</h4>
+                <p class="text-[11px] text-warmgrey">${p.category} • $${p.price.toLocaleString()}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${p.in3D ? `<button onclick="closeSearchModal(); viewProductIn3D('${p.id}');" class="px-3 py-1.5 rounded-full border border-obsidian/20 text-[10px] font-medium uppercase">3D</button>` : ''}
+              <button onclick="closeSearchModal(); openProductModal('${p.id}');" class="px-3 py-1.5 rounded-full bg-obsidian text-alabaster text-[10px] font-medium uppercase">View</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addToBag(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+
+      const swatch = product.swatches[product.selectedSwatch];
+      const key = `${product.id}-${swatch.name}`;
+      const existing = bag.find(item => item.key === key);
+
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        bag.push({
+          key,
+          id: product.id,
+          name: product.name,
+          finish: swatch.name,
+          img: swatch.img,
+          price: product.price,
+          qty: 1
+        });
+      }
+
+      updateBadges();
+      renderBag();
+      showToast(`Added "${product.name}" to Acquisition Bag`);
+    }
+
+    function updateBagQty(key, delta) {
+      const idx = bag.findIndex(i => i.key === key);
+      if (idx === -1) return;
+      bag[idx].qty += delta;
+      if (bag[idx].qty <= 0) bag.splice(idx, 1);
+      updateBadges();
+      renderBag();
+    }
+
+    function toggleWishlist(productId) {
+      const idx = wishlist.indexOf(productId);
+      if (idx === -1) {
+        wishlist.push(productId);
+        showToast('Saved to Architectural Moodboard');
+      } else {
+        wishlist.splice(idx, 1);
+        showToast('Removed from Moodboard');
+      }
+      updateBadges();
+      renderProductGrid();
+      renderWishlist();
+    }
+
+    function updateBadges() {
+      const totalQty = bag.reduce((sum, i) => sum + i.qty, 0);
+      document.getElementById('bag-badge').textContent = totalQty;
+
+      const wishBadge = document.getElementById('wishlist-badge');
+      wishBadge.textContent = wishlist.length;
+      wishBadge.classList.toggle('hidden', wishlist.length === 0);
+    }
+
+    function renderBag() {
+      const container = document.getElementById('bag-items-container');
+      const subtotalEl = document.getElementById('bag-subtotal');
+
+      if (bag.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12">
+            <i data-lucide="shopping-bag" class="w-10 h-10 text-warmgrey/40 mb-3"></i>
+            <p class="font-serif text-xl text-obsidian">Your Acquisition Bag is Empty</p>
+            <p class="text-xs text-warmgrey mt-1 max-w-xs">Explore our 3D Architectural Pavilion or Curated Editions to select bespoke pieces.</p>
+          </div>
+        `;
+        subtotalEl.textContent = '$0';
+        lucide.createIcons();
+        return;
+      }
+
+      let total = 0;
+      container.innerHTML = bag.map(item => {
+        total += item.price * item.qty;
+        return `
+          <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-white border border-obsidian/10">
+            <img src="${item.img}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover shrink-0" />
+            <div class="flex-1 min-w-0">
+              <h4 class="font-serif text-base font-medium text-obsidian truncate">${item.name}</h4>
+              <p class="text-[11px] text-warmgrey mt-0.5">${item.finish}</p>
+              <div class="flex items-center justify-between mt-2.5">
+                <div class="inline-flex items-center border border-obsidian/15 rounded-full">
+                  <button onclick="updateBagQty('${item.key}', -1)" class="px-2.5 py-0.5 text-xs hover:bg-stone rounded-l-full">-</button>
+                  <span class="px-2 text-xs font-medium">${item.qty}</span>
+                  <button onclick="updateBagQty('${item.key}', 1)" class="px-2.5 py-0.5 text-xs hover:bg-stone rounded-r-full">+</button>
+                </div>
+                <span class="font-serif text-base font-semibold text-obsidian">$${(item.price * item.qty).toLocaleString()}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      subtotalEl.textContent = `$${total.toLocaleString()}`;
+      lucide.createIcons();
+    }
+
+    function renderWishlist() {
+      const container = document.getElementById('wishlist-items-container');
+      if (wishlist.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12">
+            <i data-lucide="heart" class="w-10 h-10 text-warmgrey/40 mb-3"></i>
+            <p class="font-serif text-xl text-obsidian">No Saved Pieces Yet</p>
+            <p class="text-xs text-warmgrey mt-1 max-w-xs">Tap the heart icon on any architectural piece to curate your personal moodboard.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = wishlist.map(id => {
+        const p = PRODUCTS.find(item => item.id === id);
+        if (!p) return '';
+        const sw = p.swatches[p.selectedSwatch];
+        return `
+          <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white border border-obsidian/10">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${sw.img}" alt="${p.name}" class="w-14 h-14 rounded-xl object-cover shrink-0" />
+              <div class="min-w-0">
+                <h4 class="font-serif text-base font-medium text-obsidian truncate">${p.name}</h4>
+                <p class="text-xs text-warmgrey">$${p.price.toLocaleString()}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="closeAllDrawers(); addToBag('${p.id}');" class="px-3 py-1.5 rounded-full bg-obsidian text-alabaster text-[10px] font-medium uppercase">Add</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openDrawer(type) {
+      closeAllDrawers();
+      document.getElementById('drawer-backdrop').classList.remove('hidden');
+      if (type === 'bag') {
+        renderBag();
+        document.getElementById('bag-drawer').classList.remove('translate-x-full');
+      } else {
+        renderWishlist();
+        document.getElementById('wishlist-drawer').classList.remove('translate-x-full');
+      }
+    }
+
+    function closeAllDrawers() {
+      document.getElementById('drawer-backdrop').classList.add('hidden');
+      document.getElementById('bag-drawer').classList.add('translate-x-full');
+      document.getElementById('wishlist-drawer').classList.add('translate-x-full');
+    }
+
+    function handleCheckout() {
+      if (bag.length === 0) {
+        showToast('Please add at least one piece to your bag');
+        return;
+      }
+      closeAllDrawers();
+      showToast('Bespoke Order Dossier Prepared — Our Concierge Will Contact You');
+    }
+
+    function handleConciergeSubmit(e) {
+      e.preventDefault();
+      e.target.reset();
+      showToast('Consultation Request Received by IKAAL Architectural Studio');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3000);
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      init3DShowroom();
+      renderProductGrid();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
